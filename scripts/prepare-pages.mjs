@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 const root = 'dist/cinetex/browser';
 const origin = 'https://bsse23094.github.io/cinetex_';
+await writeFile(join(root, 'CNAME'), 'cinetex.app\n');
 const publicPaths = ['', 'shows', 'about', 'privacy', 'terms'];
 for (const entry of await readdir(join(root, 'movie'), { withFileTypes: true })) {
   if (entry.isDirectory() && /^\d+$/.test(entry.name)) publicPaths.push('movie/' + entry.name);
