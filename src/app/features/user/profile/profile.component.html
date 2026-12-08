@@ -8,10 +8,20 @@
       <p>{{ user.email }}</p>
     </div>
   </div>
-  <div class="profile-summary">
-    <div><span>Personalization</span><strong>Active</strong></div>
-    <div><span>Watchlist</span><strong>Synced to this device</strong></div>
-  </div>
+  <nav class="profile-links" aria-label="Your collections"><a routerLink="/lists"><i class="fas fa-layer-group" aria-hidden="true"></i> Library</a><a routerLink="/favorites"><i class="far fa-heart" aria-hidden="true"></i> Favorites</a><a routerLink="/rated"><i class="far fa-star" aria-hidden="true"></i> Ratings</a></nav>
+  <section class="recent-screenings" aria-labelledby="recent-heading">
+    <h2 id="recent-heading">Recently opened</h2>
+    <p *ngIf="historyState === 'loading'" role="status">Loading viewing history&hellip;</p>
+    <p *ngIf="historyState === 'ready' && !screenings.length">Films and series you open while signed in will appear here.</p>
+    <div *ngIf="historyState === 'error'" role="status">Viewing history is unavailable. <button class="history-retry" (click)="loadHistory()">Try again</button></div>
+    <div class="history-entry" *ngFor="let film of screenings">
+    <a [routerLink]="['/watch',film.tmdb_id]" [queryParams]="film.media_type === 'tv' ? { type:'tv', season:film.season ?? 1, episode:film.episode || 1 } : {}">
+      <div><small>{{ film.media_type === 'tv' ? 'Series' : 'Film' }}<ng-container *ngIf="film.season !== null"> &middot; S{{ film.season }} E{{ film.episode }}</ng-container></small><strong>{{ film.title }}</strong></div><i class="fas fa-play" aria-hidden="true"></i>
+    </a>
+      <button type="button" [disabled]="!!removing" (click)="removeScreening(film)" [attr.aria-label]="'Remove ' + film.title + ' from viewing history'">{{ removing === film ? 'Removing...' : 'Remove' }}</button>
+    </div>
+    <p role="status" aria-live="polite">{{ historyMessage }}</p>
+  </section>
   <button type="button" class="profile-signout" (click)="signOut()">Sign out <i class="fas fa-arrow-right"></i></button>
 </section>
 

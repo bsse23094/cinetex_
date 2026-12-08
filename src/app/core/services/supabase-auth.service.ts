@@ -14,6 +14,14 @@ export interface TasteSignalInput {
   metadata?: Record<string, unknown>;
 }
 
+export interface RecentScreening {
+  tmdb_id: number;
+  media_type: 'movie' | 'tv';
+  title: string;
+  season: number | null;
+  episode: number | null;
+}
+
 export interface TasteProfile {
   genre_id: number;
   affinity: number;
@@ -163,6 +171,46 @@ export class SupabaseAuthService {
       })
     });
     if (!response.ok) throw new Error('Unable to save your taste signal.');
+  }
+
+  async saveScreening(screening: RecentScreening): Promise<void> {
+    const session = this.session;
+    if (!session) return;
+    const response = await fetch(environment.supabaseUrl + '/rest/v1/recent_screenings?on_conflict=user_id,media_type,tmdb_id', {
+      method: 'POST',
+      headers: { ...this.baseHeaders, Authorization: 'Bearer ' + session.access_token, Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ ...screening, user_id: session.user.id })
+    });
+    if (!response.ok) throw new Error('Unable to save screening.');
+  }
+
+  async getRecentScreenings(): Promise<RecentScreening[]> {
+    const session = this.session;
+    if (!session) return [];
+    const query = new URLSearchParams({
+      select: 'tmdb_id,media_type,title,season,episode', user_id: 'eq.' + session.user.id,
+      order: 'updated_at.desc', limit: '8'
+    });
+    const response = await fetch(environment.supabaseUrl + '/rest/v1/recent_screenings?' + query, {
+      headers: { ...this.baseHeaders, Authorization: 'Bearer ' + session.access_token }
+    });
+    if (!response.ok) throw new Error('Unable to load viewing history.');
+    return response.json();
+  }
+
+  async removeScreening(screening: RecentScreening): Promise<void> {
+    const session = this.session;
+    if (!session) throw new Error('Sign in to update viewing history.');
+    const query = new URLSearchParams({
+      user_id: 'eq.' + session.user.id,
+      tmdb_id: 'eq.' + screening.tmdb_id,
+      media_type: 'eq.' + screening.media_type
+    });
+    const response = await fetch(environment.supabaseUrl + '/rest/v1/recent_screenings?' + query, {
+      method: 'DELETE',
+      headers: { ...this.baseHeaders, Authorization: 'Bearer ' + session.access_token }
+    });
+    if (!response.ok) throw new Error('Unable to remove this screening.');
   }
 
   async getTasteProfile(): Promise<TasteProfile[]> {

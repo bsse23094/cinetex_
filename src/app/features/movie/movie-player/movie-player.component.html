@@ -8,6 +8,7 @@
       <p *ngIf="mediaType === 'movie'">Feature presentation <span aria-hidden="true">/</span> {{ mediaDetails?.release_date | date:'yyyy' }}</p>
     </div>
     <a routerLink="/search" class="screen-back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" /></svg> Back to discovery</a>
+    <a class="player-dossier-link" *ngIf="mediaType === 'movie' && movieId" [routerLink]="['/movie',movieId]">Film dossier <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
   </header>
   <!-- Continue Watching Banner -->
   <div *ngIf="showContinueWatching && savedProgress" class="continue-banner">
@@ -86,7 +87,7 @@
 
   <!-- Controls Section -->
   <div class="player-controls" *ngIf="mediaType === 'tv'">
-    <div class="view-toggle">
+    <div class="view-toggle" role="group" aria-label="Series information">
       <button class="toggle-btn" [attr.aria-pressed]="showDetails" [class.active]="showDetails" (click)="showDetails = true">
         <i class="fas fa-info-circle"></i>
         <span>Details</span>
@@ -159,7 +160,7 @@
     <div class="details-content">
       <div class="details-poster"><img [src]="getPosterUrl(mediaDetails.poster_path)" [alt]="mediaDetails.title || mediaDetails.name" loading="lazy"></div>
       <div class="details-info">
-        <h2 id="about-title">{{ mediaType === 'tv' ? 'behind the series.' : 'behind the film.' }}</h2>
+        <h2 id="about-title">{{ mediaType === 'tv' ? 'Series notes' : 'Film notes' }}</h2>
         <div class="details-meta">
           <span class="badge"><i class="fas fa-star" aria-hidden="true"></i> {{ mediaDetails.vote_average | number:'1.1-1' }} / 10</span>
           <span class="badge">{{ (mediaDetails.release_date || mediaDetails.first_air_date) | date:'yyyy' }}</span>

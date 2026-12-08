@@ -1,24 +1,28 @@
-import { Component, OnInit, Optional } from '@angular/core';
+import { Component, OnInit, OnDestroy, Optional } from '@angular/core';
 import { SeoService } from '../../../core/services/seo.service';
-import { timeout } from 'rxjs';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription, timeout } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TMDBService } from '../../../core/services/tmdb.service';
 import { StorageService } from '../../../core/services/storage.service';
 import { MovieDetails } from '../../../core/models/movie.model';
 import { RatingStarsComponent } from '../../../shared/components/rating-stars/rating-stars.component';
+import { PosterUrlPipe } from '../../../shared/pipes/poster-url.pipe';
 import { BackdropUrlPipe } from '../../../shared/pipes/backdrop-url.pipe';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 
 @Component({
   selector: 'app-movie-detail',
   standalone: true,
-  imports: [CommonModule, RatingStarsComponent, BackdropUrlPipe, DatePipe, DecimalPipe],
+  imports: [CommonModule, RouterLink, PosterUrlPipe, RatingStarsComponent, BackdropUrlPipe, DatePipe, DecimalPipe],
   templateUrl: './movie-detail.component.html',
   styleUrl: './movie-detail.component.css',
   providers: [DatePipe]
 })
-export class MovieDetailComponent implements OnInit {
+export class MovieDetailComponent implements OnInit, OnDestroy {
+  private routeChanges?: Subscription;
+  private detailsRequest?: Subscription;
   movie! : MovieDetails;
+  directors = '';
   loading = true;
   loadError = false;
   userRating: number = 0;
@@ -33,19 +37,27 @@ export class MovieDetailComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.loadMovie(+id);
-      this.loadUserData(+id);
-    }
+    this.routeChanges = this.route.paramMap.subscribe(params => {
+      const id = Number(params.get('id'));
+      this.loadUserData(id);
+      this.loadMovie(id);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.routeChanges?.unsubscribe();
+    this.detailsRequest?.unsubscribe();
   }
 
   private loadMovie(id: number) {
     this.loading = true;
     this.loadError = false;
-    this.tmdb.getMovieDetails(id).pipe(timeout(15000)).subscribe({
+    this.detailsRequest?.unsubscribe();
+    this.detailsRequest = this.tmdb.getMovieDetails(id).pipe(timeout(15000)).subscribe({
       next: (data: any) => {
-        this.movie = data; this.loading = false;
+        this.movie = data;
+        this.directors = this.movie.credits?.crew?.filter(person => person.job === 'Director').map(person => person.name).join(', ') || '';
+        this.loading = false;
         this.seo?.setMetadata(`${data.title}${data.release_date ? ' (' + data.release_date.slice(0, 4) + ')' : ''} | Cinetex`, (data.overview || `Explore ${data.title} on Cinetex. Browse movie details, discover its genres and save it to your collection.`).slice(0, 160), `/movie/${id}`, false,
           data.backdrop_path ? `https://image.tmdb.org/t/p/w1280${data.backdrop_path}` : undefined);
       },
@@ -53,7 +65,7 @@ export class MovieDetailComponent implements OnInit {
     });
   }
 
-  retry(): void { this.ngOnInit(); }
+  retry(): void { this.loadMovie(Number(this.route.snapshot.paramMap.get('id'))); }
 
   playMovie() {
     if (this.movie) {

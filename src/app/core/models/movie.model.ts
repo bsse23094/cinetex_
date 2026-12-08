@@ -17,8 +17,9 @@ export interface Movie {
 
 export interface MovieDetails extends Movie {
     runtime: number;
+    similar?: { results: Movie[] };
     genres: { id: number; name: string }[];
-    credits : {
+    credits?: {
         cast: { id: number; name: string; character: string; profile_path: string | null }[];
         crew: { id: number; name: string; job: string; profile_path: string | null }[];
     };

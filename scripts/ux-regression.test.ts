@@ -105,9 +105,9 @@ test('discovery removes repeated titles while preserving distinct films and seri
     assert.ok(keys.includes('movie-1') && keys.includes('tv-1'));
     component.browseCategory = 'anime';
     assert.equal(component.contentRows.length, 1);
-    assert.equal(component.contentRows[0].title, 'Beyond the ordinary');
+    assert.equal(component.contentRows[0].title, 'Anime');
     component.selectFeatured(1);
-    assert.equal(component.featuredMovie?.id, 2);
+    assert.equal(component.featuredMovie?.id, component.featuredChoices[1].id);
   } finally { component.ngOnDestroy(); }
 });
 
@@ -147,7 +147,7 @@ test('saved-state feedback reflects actual favorite additions and removals', () 
   try {
     component.addToFavorites(component.featuredMovie!);
     assert.equal(component.isFeaturedFavorite, true);
-    assert.deepEqual(user.favoriteMovieIds, [1]);
+    assert.deepEqual(user.favoriteMovieIds, [component.featuredMovie.id]);
     component.addToFavorites(component.featuredMovie!);
     assert.equal(component.isFeaturedFavorite, false);
     assert.deepEqual(user.favoriteMovieIds, []);
@@ -191,7 +191,7 @@ test('title details remove favorites from storage when toggled off', () => {
 });
 
 test('episode progression requires an opted-in, verified completion event', () => {
-  const player = new MoviePlayerComponent({} as any, {} as any, {} as any, {} as any, {} as any);
+  const player = new MoviePlayerComponent({} as any, {} as any, {} as any, {} as any, {} as any, { saveScreening: async () => {} } as any);
   const source = {};
   player.videoIframe = { nativeElement: { src: 'https://example.com/embed', contentWindow: source } } as any;
   player.mediaType = 'tv';
@@ -216,7 +216,7 @@ test('previous season navigation waits for the actual episode count', () => {
   const response = new Subject<any>();
   const navigations: any[] = [];
   const player = new MoviePlayerComponent({} as any, { navigate: (...args: any[]) => navigations.push(args) } as any, {} as any,
-    { getTvSeasonDetails: () => response } as any, {} as any);
+    { getTvSeasonDetails: () => response } as any, {} as any, { saveScreening: async () => {} } as any);
   player.movieId = '1';
   player.mediaType = 'tv';
   player.mediaDetails = {};
@@ -263,7 +263,7 @@ test('rail boundaries handle short shelves, fractional scrolling and overscroll'
 test('browsing seasons preserves playback and ignores late guide responses', () => {
   const first = new Subject<any>(); const second = new Subject<any>();
   const player = new MoviePlayerComponent({} as any, {} as any, {} as any,
-    { getTvSeasonDetails: (_: number, season: number) => season === 2 ? first : second } as any, {} as any);
+    { getTvSeasonDetails: (_: number, season: number) => season === 2 ? first : second } as any, {} as any, { saveScreening: async () => {} } as any);
   player.movieId = '1'; player.mediaType = 'tv'; player.season = 1; player.episode = 4;
   player.totalEpisodesInSeason = 10;
   player.loadGuideSeason(2); player.loadGuideSeason(3);
@@ -346,11 +346,11 @@ test('the first catalog response renders while slower shelves are still pending'
     assert.equal(component.discoveryLoading, true);
     films.next({ results: [film(17)] }); films.complete();
     assert.equal(component.discoveryLoading, false);
-    assert.equal(component.featuredMovie?.id, 17);
+    assert.equal(component.featuredMovie?.id, component.featuredChoices[0].id);
     assert.equal(component.contentRows[0].movies[0].id, 17);
     shows.error(new Error('offline'));
     assert.equal(component.discoveryError, false);
-    assert.equal(component.featuredMovie?.id, 17);
+    assert.equal(component.featuredMovie?.id, component.featuredChoices[0].id);
   } finally { component.ngOnDestroy(); }
 });
 
@@ -378,7 +378,7 @@ test('embed URLs use the documented episode path and preserve resume position', 
 });
 
 test('documented player events update progress only from the active frame', () => {
-  const player = new MoviePlayerComponent({} as any, {} as any, {} as any, {} as any, {} as any);
+  const player = new MoviePlayerComponent({} as any, {} as any, {} as any, {} as any, {} as any, { saveScreening: async () => {} } as any);
   const source = {};
   player.videoIframe = { nativeElement: { src: 'https://vidsrc.sh/embed/movie/157336', contentWindow: source } } as any;
   const data = { type: 'PLAYER_EVENT', data: { player_status: 'playing', player_progress: 125, player_duration: 7200 } };
@@ -391,7 +391,7 @@ test('documented player events update progress only from the active frame', () =
 });
 
 test('alternate player keeps the selected title and episode', () => {
-  const player = new MoviePlayerComponent({} as any, {} as any, {} as any, {} as any, {} as any);
+  const player = new MoviePlayerComponent({} as any, {} as any, {} as any, {} as any, {} as any, { saveScreening: async () => {} } as any);
   player.movieId = '1399'; player.mediaType = 'tv'; player.season = 3; player.episode = 5; player.videoCurrentTime = 240;
   let reloads = 0; player.reloadPlayer = () => { reloads++; };
   player.tryAlternatePlayer();
@@ -403,7 +403,7 @@ test('failed cross-season navigation preserves the current episode and can be re
   let failed = true;
   const navigations: any[] = [];
   const player = new MoviePlayerComponent({} as any, { navigate: (...args: any[]) => navigations.push(args) } as any, {} as any,
-    { getTvSeasonDetails: () => failed ? throwError(() => new Error('offline')) : of({ episodes: [{ episode_number: 7 }] }) } as any, {} as any);
+    { getTvSeasonDetails: () => failed ? throwError(() => new Error('offline')) : of({ episodes: [{ episode_number: 7 }] }) } as any, {} as any, { saveScreening: async () => {} } as any);
   player.movieId = '1'; player.mediaType = 'tv'; player.mediaDetails = {};
   player.season = 3; player.episode = 1; player.allSeasons = [1, 3];
   player.playPreviousEpisode();
@@ -419,7 +419,7 @@ test('failed cross-season navigation preserves the current episode and can be re
 
 test('empty next seasons do not change playback or navigate to a nonexistent episode', () => {
   const player = new MoviePlayerComponent({} as any, { navigate: () => assert.fail('must not navigate') } as any, {} as any,
-    { getTvSeasonDetails: () => of({ episodes: [] }) } as any, {} as any);
+    { getTvSeasonDetails: () => of({ episodes: [] }) } as any, {} as any, { saveScreening: async () => {} } as any);
   player.movieId = '1'; player.mediaType = 'tv'; player.mediaDetails = {};
   player.season = 1; player.episode = 8; player.totalEpisodesInSeason = 8; player.allSeasons = [1, 2];
   player.playNextEpisode();
@@ -430,7 +430,7 @@ test('empty next seasons do not change playback or navigate to a nonexistent epi
 
 test('guide retry restores active-season navigation and rejects invalid episode selections', () => {
   const player = new MoviePlayerComponent({} as any, {} as any, {} as any,
-    { getTvSeasonDetails: () => of({ episodes: [{ episode_number: 1, name: 'One' }, { episode_number: 2, name: 'Two' }] }) } as any, {} as any);
+    { getTvSeasonDetails: () => of({ episodes: [{ episode_number: 1, name: 'One' }, { episode_number: 2, name: 'Two' }] }) } as any, {} as any, { saveScreening: async () => {} } as any);
   player.movieId = '1'; player.mediaType = 'tv'; player.mediaDetails = {};
   player.season = 1; player.episode = 1; player.guideError = true;
   player.loadGuideSeason(1);

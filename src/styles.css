@@ -5,7 +5,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/assets/fonts/syne-600.woff2') format('woff2');
+  src: url('assets/fonts/syne-600.woff2') format('woff2');
 }
 
 @font-face {
@@ -13,7 +13,7 @@
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url('/assets/fonts/syne-800.woff2') format('woff2');
+  src: url('assets/fonts/syne-800.woff2') format('woff2');
 }
 
 @font-face {
@@ -21,7 +21,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/assets/fonts/instrument-serif.woff2') format('woff2');
+  src: url('assets/fonts/instrument-serif.woff2') format('woff2');
 }
 
 @font-face {
@@ -29,7 +29,7 @@
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url('/assets/fonts/instrument-serif-italic.woff2') format('woff2');
+  src: url('assets/fonts/instrument-serif-italic.woff2') format('woff2');
 }
 
 @font-face {
@@ -37,7 +37,7 @@
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
-  src: url('/assets/fonts/manrope-variable.woff2') format('woff2');
+  src: url('assets/fonts/manrope-variable.woff2') format('woff2');
 }
 
 @font-face {
@@ -45,29 +45,46 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/assets/fonts/ibm-plex-mono.woff2') format('woff2');
+  src: url('assets/fonts/ibm-plex-mono.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('assets/fonts/barlow-condensed-800.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('assets/fonts/bodoni-moda-italic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
 }
 
 /* Cinetex: shared typography, surfaces and controls. */
 
 :root {
   color-scheme: dark;
-  --surface-base: #050505;
-  --surface-1: #0d0d0d;
-  --surface-2: #151515;
-  --surface-3: #202020;
+  --surface-base: #11100f;
+  --surface-1: #191715;
+  --surface-2: #211e1a;
+  --surface-3: #302a24;
   --surface-4: #2b2b2b;
-  --on-surface: #f0f1e9;
+  --on-surface: #f8f2e8;
   --on-surface-variant: #c4c4be;
-  --on-surface-muted: #989a93;
-  --accent: #d9f76c;
-  --accent-hover: #ebffad;
-  --outline: #383838;
-  --outline-variant: #252525;
-  --border-subtle: #252525;
+  --on-surface-muted: #b1a99d;
+  --accent: #f59c75;
+  --accent-hover: #ffc4a4;
+  --outline: #51483b;
+  --outline-variant: #39332b;
+  --border-subtle: #39332b;
   --bg-card-secondary: var(--surface-2);
   --gutter: clamp(22px,5vw,88px);
-  --nav-height: 88px;
+  --nav-height: 74px;
+  --font-poster: 'Barlow Condensed','Arial Narrow',sans-serif;
+  --font-script: 'Bodoni Moda',Georgia,serif;
   --font-body: 'Manrope',sans-serif;
   --font-display: 'Syne',sans-serif;
   --font-editorial: 'Instrument Serif',Georgia,serif;
@@ -858,10 +875,10 @@ h1 em, h2 em, h3 em {
 
 @media(max-width:1050px) {
   :root {
-    --nav-height: calc(136px + env(safe-area-inset-top, 0px));
+    --nav-height: calc(66px + env(safe-area-inset-top, 0px));
   }
   html {
-    scroll-padding-top: calc(150px + env(safe-area-inset-top, 0px));
+    scroll-padding-top: calc(var(--nav-height) + 12px);
   }
 }
 
@@ -870,3 +887,42 @@ h1 em, h2 em, h3 em {
   a, button { touch-action: manipulation; }
   input, textarea, select { font-size: max(16px, 1em); }
 }
+
+.page-title,.list-header .list-title,.static-title,.detail-hero .hero-title {font-family:var(--font-editorial);font-weight:400;letter-spacing:-.035em;}
+.page-eyebrow,.section-tag {color:var(--accent);}
+.library-header,.favorites-page .page-header,.rated-page .page-header {padding-block:clamp(24px,4vw,64px);border-bottom:1px solid var(--outline-variant);}
+.create-list-section,.collection-card,.empty-state {border-radius:10px;}
+
+.page-title,.list-header .list-title,.static-title,.detail-hero .hero-title {
+  font: 800 clamp(52px,8vw,128px)/.95 var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -.035em;
+}
+
+
+.favorites-page,.rated-page,.library-container,.list-detail-container {padding-top:0;}
+.library-header,.favorites-page .page-header,.rated-page .page-header,.list-header {
+  margin-inline:calc(-1 * var(--gutter));
+  padding:clamp(30px,4vw,66px) var(--gutter);
+  background:#ece9df;
+  color:#20211d;
+  border-bottom:2px solid #262721;
+}
+:is(.page-header,.library-header,.list-header) .page-eyebrow {
+  color:#864429;font:11px/1.4 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;
+}
+:is(.page-header,.library-header,.list-header) :is(.page-subtitle,.list-meta,.count) {color:#484940;}
+.list-header .btn-secondary {background:transparent;border-color:#747468;color:#20211d;}
+.empty-state {border:0;border-top:1px solid var(--outline);border-radius:0;}
+.empty-state h3,.static-article h2 {font:italic 500 clamp(27px,3.3vw,46px)/1.15 var(--font-script);letter-spacing:-.055em;}
+.create-list-section {border-inline:0;border-radius:0;padding-inline:0;}
+
+.collection-filter {display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:18px 0 24px;font:12px var(--font-mono);}
+.collection-filter :is(input,select) {min-height:44px;max-width:100%;padding:8px 12px;border:1px solid var(--outline);border-radius:0;background:var(--surface-1);color:var(--on-surface);font:15px var(--font-body);}
+.filter-empty {padding:22px 0;color:var(--on-surface-muted);}
+:is(.favorites-grid,.rated-grid) .card-title {font:800 clamp(21px,2vw,31px)/1.06 var(--font-poster);text-transform:uppercase;}
+.static-page {max-width:1250px;padding-block:clamp(32px,5vw,80px);}
+.static-article {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:30px;padding:24px 0;border-bottom:1px solid var(--outline-variant);margin:0;}
+.static-article h2 {font-size:clamp(23px,2.4vw,36px);color:var(--accent);margin:0;}
+.static-subtitle {max-width:58ch;}
+@media(max-width:650px){.static-article {grid-template-columns:1fr;gap:10px;}}

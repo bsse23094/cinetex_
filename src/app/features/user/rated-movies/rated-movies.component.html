@@ -15,8 +15,12 @@
     </div>
   </div>
 
+  <label class="collection-filter" *ngIf="ratedMovies.length">Your score
+    <select #score (change)="minimumRating = +score.value"><option value="1">All ratings</option><option value="4">4 stars and above</option><option value="5">5 stars only</option></select>
+  </label>
+  <p *ngIf="ratedMovies.length && !visibleRatings.length" class="filter-empty" role="status">No titles with this score yet.</p>
   <div class="rated-grid" *ngIf="ratedMovies.length; else noRated">
-    <div class="rated-card" *ngFor="let item of ratedMovies">
+    <div class="rated-card" *ngFor="let item of visibleRatings">
       <a class="card-poster" [routerLink]="['/watch',item.movie.id]" [queryParams]="{type: item.movie.media_type || 'movie'}" [attr.aria-label]="'Watch ' + item.movie.title">
         <img [src]="item.movie.poster_path | posterUrl" [alt]="item.movie.title">
         <div class="card-gradient"></div>
@@ -48,10 +52,10 @@
         <i class="far fa-star"></i>
       </div>
       <h3>No ratings yet</h3>
-      <p>Start rating movies to build your personal collection</p>
+      <p>Choose a star rating on a film to start your collection.</p>
       <button class="browse-btn" routerLink="/">
         <i class="fas fa-search"></i>
-        Discover Movies
+        Browse titles
       </button>
     </div>
   </ng-template>

@@ -1,3 +1,19 @@
 :host {
   display: block;
 }
+
+.library-shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0 36px;}
+.library-shortcuts a {display:flex;align-items:center;gap:16px;padding:clamp(14px,2vw,28px);border:1px solid var(--outline);border-radius:8px;background:var(--surface-1);}
+.library-shortcuts a:hover {border-color:var(--accent);}
+.library-shortcuts i,.library-shortcuts b {color:var(--accent);}
+.library-shortcuts span,.collections-heading {font:32px/1.1 var(--font-editorial);}
+.library-shortcuts small,.collections-heading small {display:block;font:12px var(--font-body);color:var(--on-surface-muted);margin-top:6px;}
+.library-shortcuts b {margin-left:auto;}
+.collections-heading {display:flex;gap:12px;align-items:center;margin:20px 0;}
+@media(max-width:540px){.library-shortcuts {gap:8px;} .library-shortcuts a {gap:8px;} .library-shortcuts span {font-size:24px;} .library-shortcuts b {display:none;}}
+
+.library-shortcuts {border-block:1px solid var(--outline);gap:0;}
+.library-shortcuts a {border:0;border-radius:0;background:transparent;}
+.library-shortcuts a+a {border-left:1px solid var(--outline);}
+.library-shortcuts a:hover {background:var(--surface-1);}
+.library-shortcuts span,.collections-heading {font-family:var(--font-poster);font-weight:800;text-transform:uppercase;}

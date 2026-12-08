@@ -1,8 +1,7 @@
-import { Component, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FilmRailDirective } from '../../../shared/directives/film-rail.directive';
-import { gsap } from 'gsap';
-import { CinemaHoverDirective, MagneticDirective } from '../../../shared/directives/cinema-hover.directive';
+import { CinemaHoverDirective } from '../../../shared/directives/cinema-hover.directive';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { catchError, forkJoin, merge, map, of, Subscription, switchMap, from, timeout } from 'rxjs';
@@ -11,8 +10,8 @@ import { Movie } from '../../../core/models/movie.model';
 import { StorageService } from '../../../core/services/storage.service';
 import { BackdropUrlPipe } from '../../../shared/pipes/backdrop-url.pipe';
 import { PosterUrlPipe } from '../../../shared/pipes/poster-url.pipe';
-import { SupabaseAuthService } from '../../../core/services/supabase-auth.service';
-import { CinemaAtmosphereComponent } from '../../../shared/components/cinema-atmosphere/cinema-atmosphere.component';
+import { RecentScreening, SupabaseAuthService } from '../../../core/services/supabase-auth.service';
+import { programme } from './programme';
 
 type BrowseCategory = 'all' | 'movie' | 'tv' | 'anime';
 type Mood = 'considered' | 'velocity' | 'afterhours';
@@ -20,11 +19,12 @@ type Media = Movie & { media_type?: 'movie' | 'tv'; name?: string; first_air_dat
 
 @Component({
   selector: 'app-movie-search', standalone: true,
-  templateUrl: './movie-search.component.html', styleUrls: ['./movie-search.component.css'],
-  imports: [CommonModule, FormsModule, RouterLink, BackdropUrlPipe, PosterUrlPipe, CinemaAtmosphereComponent, CinemaHoverDirective, MagneticDirective, FilmRailDirective]
+  templateUrl: './movie-search.component.html', styleUrls: ['./movie-search.component.css', './programme.css', './search-index.css'],
+  imports: [CommonModule, FormsModule, RouterLink, BackdropUrlPipe, PosterUrlPipe, CinemaHoverDirective, FilmRailDirective]
 })
 export class MovieSearchComponent implements OnDestroy {
-  @ViewChild('featuredCopy') featuredCopy?: ElementRef<HTMLElement>;
+  swipeStart: { x: number; y: number } | null = null;
+  recentScreening: RecentScreening | null = null;
   query = '';
   searchDraft = '';
   results: Movie[] = [];
@@ -33,11 +33,13 @@ export class MovieSearchComponent implements OnDestroy {
   searchError = false;
   discoveryLoading = true;
   discoveryError = false;
+  shelvesPending = true;
   activeFilter = 'all';
   sortOrder = 'relevance';
   resultsView: 'posters' | 'list' = 'posters';
   browseCategory: BrowseCategory = 'all';
-  featuredMovie: Movie | null = null;
+  readonly featuredChoices = programme;
+  featuredMovie = programme[0];
   featuredIndex = 0;
   isFeaturedFavorite = false;
   activeMood: Mood = 'considered';
@@ -69,9 +71,19 @@ export class MovieSearchComponent implements OnDestroy {
       this.browseCategory = params['type'] === 'tv' || this.route.snapshot.routeConfig?.path === 'shows' ? 'tv' : 'all';
       this.searchSubscription?.unsubscribe();
       if (this.query) this.search();
-      else { this.results = []; this.loading = false; }
+      else {
+        this.results = [];
+        this.loading = false;
+        if (!this.discoverySubscription) this.loadRecommendedContent();
+      }
     }));
-    this.loadRecommendedContent();
+    this.checkFeaturedFavoriteStatus();
+    this.subscriptions.add(this.auth.user$.pipe(
+      switchMap(user => {
+        this.recentScreening = null;
+        return user ? from(this.auth.getRecentScreenings()).pipe(catchError(() => of([]))) : of([]);
+      })
+    ).subscribe(items => this.recentScreening = items[0] || null));
     this.subscriptions.add(this.auth.user$.pipe(
       switchMap(user => user ? from(this.auth.getTasteProfile()).pipe(
         switchMap(profile => profile[0] ? this.movieService.discoverMoviesByGenre(profile[0].genre_id, 1) : of({ results: [] })),
@@ -80,29 +92,43 @@ export class MovieSearchComponent implements OnDestroy {
     ).subscribe(res => this.personalizedMovies = this.mapMovies(res.results || [], 'movie')));
   }
 
-  get featuredChoices(): Movie[] {
-    const candidates = this.recommendedMovies.length ? this.recommendedMovies : this.topRatedMovies;
-    return candidates.filter(movie => movie.poster_path || movie.backdrop_path).slice(0, 4);
-  }
-
   selectFeatured(index: number): void {
     const movie = this.featuredChoices[index];
     if (!movie) return;
     this.featuredIndex = index;
     this.featuredMovie = movie;
     this.checkFeaturedFavoriteStatus();
-    if (this.featuredCopy && typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.fromTo(this.featuredCopy.nativeElement, { y: 18, opacity: .2, filter: 'blur(5px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: .75, ease: 'power3.out', overwrite: true });
+
+  }
+
+  stepFeatured(direction: number): void {
+    const count = this.featuredChoices.length;
+    this.selectFeatured((this.featuredIndex + direction + count) % count);
+  }
+
+  startPosterSwipe(event: TouchEvent): void {
+    const touch = event.touches[0];
+    this.swipeStart = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  endPosterSwipe(event: TouchEvent): void {
+    const start = this.swipeStart;
+    this.swipeStart = null;
+    if (!start || !event.changedTouches.length) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.5 * Math.abs(touch.clientY - start.y)) {
+      this.stepFeatured(dx < 0 ? 1 : -1);
     }
   }
 
   get contentRows(): { title: string; eyebrow: string; movies: Movie[] }[] {
     const rows = [
       { title: 'Selected for you', eyebrow: 'Inspired by your taste', movies: this.personalizedMovies, type: 'movie' },
-      { title: 'In the conversation', eyebrow: 'Popular right now', movies: this.recommendedMovies, type: 'movie' },
-      { title: 'One more episode', eyebrow: 'Series to settle into', movies: this.recommendedShows, type: 'tv' },
-      { title: 'Beyond the ordinary', eyebrow: 'The anime collection', movies: this.recommendedAnime, type: 'anime' },
-      { title: 'Worth coming back to', eyebrow: 'The most loved films', movies: this.topRatedMovies, type: 'movie' }
+      { title: 'Popular films', eyebrow: 'Popular right now', movies: this.recommendedMovies, type: 'movie' },
+      { title: 'Popular series', eyebrow: 'Series to settle into', movies: this.recommendedShows, type: 'tv' },
+      { title: 'Anime', eyebrow: 'The anime collection', movies: this.recommendedAnime, type: 'anime' },
+      { title: 'Top-rated films', eyebrow: 'The most loved films', movies: this.topRatedMovies, type: 'movie' }
     ];
     const seen = new Set<string>();
     return rows.filter(row => this.browseCategory === 'all' || row.type === this.browseCategory)
@@ -136,6 +162,7 @@ export class MovieSearchComponent implements OnDestroy {
     this.discoverySubscription?.unsubscribe();
     this.discoveryLoading = true;
     this.discoveryError = false;
+    this.shelvesPending = true;
     const requests = [
       { key: 'recommendedMovies', type: 'movie', request: this.movieService.getPopularMovies() },
       { key: 'recommendedShows', type: 'tv', request: this.movieService.getPopularTv() },
@@ -151,12 +178,10 @@ export class MovieSearchComponent implements OnDestroy {
     ))).subscribe(data => {
       this[data.key] = this.mapMovies(data.results, data.type);
       completed++;
-      const available = this.contentRows.length > 0;
+      this.shelvesPending = completed < requests.length;
+      const available = [this.recommendedMovies, this.recommendedShows, this.recommendedAnime, this.topRatedMovies, this.personalizedMovies].some(items => items.length);
       this.discoveryLoading = !available && completed < requests.length;
       this.discoveryError = !available && completed === requests.length;
-      if (!this.featuredMovie || !this.featuredChoices.some(film => film.id === this.featuredMovie?.id)) this.selectFeatured(0);
-      if (!this.featuredMovie) this.featuredMovie = this.topRatedMovies[0] || null;
-      this.checkFeaturedFavoriteStatus();
       if (!this.moodAvailable(this.activeMood)) {
         const availableMood = this.moodOptions.find(mood => this.moodAvailable(mood.key));
         if (availableMood) this.activeMood = availableMood.key;
@@ -238,7 +263,6 @@ export class MovieSearchComponent implements OnDestroy {
     }));
   }
   ngOnDestroy(): void {
-    if (this.featuredCopy) gsap.killTweensOf(this.featuredCopy.nativeElement);
     this.subscriptions.unsubscribe();
     this.discoverySubscription?.unsubscribe();
     this.searchSubscription?.unsubscribe();

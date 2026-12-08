@@ -15,8 +15,12 @@
     </div>
   </div>
 
+  <label class="collection-filter" *ngIf="favoriteMovies.length">Find in favorites
+    <input #filter type="search" (input)="favoriteQuery = filter.value" placeholder="Filter by title">
+  </label>
+  <p class="filter-empty" *ngIf="favoriteMovies.length && !visibleFavorites.length" role="status">No favorites match &ldquo;{{ favoriteQuery }}&rdquo;.</p>
   <div class="favorites-grid" *ngIf="favoriteMovies.length; else noFavs">
-    <article class="favorite-card" *ngFor="let movie of favoriteMovies" (click)="playMovie(movie)" (keydown.enter)="playMovie(movie)" (keydown.space)="$event.preventDefault(); playMovie(movie)" role="button" tabindex="0" [attr.aria-label]="'Watch ' + movie.title">
+    <article class="favorite-card" *ngFor="let movie of visibleFavorites" (click)="playMovie(movie)" (keydown.enter)="playMovie(movie)" (keydown.space)="$event.preventDefault(); playMovie(movie)" role="button" tabindex="0" [attr.aria-label]="'Watch ' + movie.title">
       <div class="card-poster">
         <img [src]="movie.poster_path | posterUrl" [alt]="movie.title">
         <div class="card-gradient"></div>
@@ -45,10 +49,10 @@
         <i class="far fa-heart"></i>
       </div>
       <h3>No favorites yet</h3>
-      <p>Start adding movies to Your favorites collection</p>
+      <p>Save a film with the heart button to find it here.</p>
       <button class="browse-btn" routerLink="/">
         <i class="fas fa-search"></i>
-        Browse Movies
+        Browse titles
       </button>
     </div>
   </ng-template>

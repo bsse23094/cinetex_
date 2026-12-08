@@ -16,7 +16,7 @@ The film sitemap is generated from the actual rendered files. No fabricated modi
 
 ## Google Search Console
 
-The site owner should verify `cinetex.app` in Google Search Console, then submit `https://cinetex.app/sitemap.xml`.
+The site owner should verify `bsse23094.github.io` in Google Search Console, then submit `https://bsse23094.github.io/cinetex_/sitemap.xml`.
 Inspect the homepage, `/shows/`, `/about/` and a rendered film URL after publication. Check indexing, crawl errors and Core Web Vitals over time.
 No Search Console credentials or verification token were available during implementation; verification/submission is not claimed as complete.
 

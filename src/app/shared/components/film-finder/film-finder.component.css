@@ -1,0 +1,27 @@
+.finder { width:min(650px,calc(100% - 28px)); max-height:86dvh; padding:0; margin:clamp(18px,12vh,120px) auto auto; border:0; border-top:5px solid #c85031; background:#edeae0; color:#22231e; box-shadow:0 22px 90px #0006; overscroll-behavior:contain; }
+.finder::backdrop { background:#16150fc9; backdrop-filter:blur(5px); }
+.finder[open] { animation:finder-enter .25s ease-out; }
+.finder-sheet { padding:clamp(20px,4vw,42px); }
+header,form,.hit,.all-results { display:flex; align-items:center; }
+header { justify-content:space-between; }
+h2 { font:800 clamp(45px,6vw,66px)/1 var(--font-poster); letter-spacing:-.045em; text-transform:uppercase; }
+h2 em { font:italic 500 .8em/1 var(--font-script); text-transform:none; color:#94462d; }
+.finder-close,form button { width:44px; height:44px; font-size:26px; }
+form { margin:23px 0; border-bottom:2px solid #292a22; gap:12px; }
+input { flex:1; width:0; min-height:52px; font:500 17px var(--font-body); color:inherit; background:transparent; border:0; outline:0; box-shadow:none; }
+input::placeholder { color:#626259; }
+form:focus-within { border-color:#a23f22; }
+h3,.hit small { font:11px var(--font-mono); }
+h3 { margin:24px 0 12px; text-transform:uppercase; letter-spacing:.08em; }
+.finder-programme { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
+.finder-programme img { display:block;width:100%;aspect-ratio:1.6;object-fit:cover; }
+.finder-programme strong { display:block;margin-top:6px;font:800 clamp(17px,2.2vw,25px)/1 var(--font-poster);text-transform:uppercase; }
+.hit,.all-results { width:100%;text-align:left;gap:12px;padding:7px 2px;border-bottom:1px solid #bdbbb0; }
+.hit img { width:30px;height:41px;object-fit:cover; }
+.hit strong { flex:1;font-weight:600; }
+.hit small { flex-shrink:0;color:#56564c; }
+.hit:hover,.finder-programme a:hover,.all-results:hover { color:#913f25; }
+.all-results { justify-content:space-between; min-height:48px;border:0;font-weight:650; }
+.finder :is(a,button):focus-visible { outline:2px solid #88402b;outline-offset:2px; }
+@keyframes finder-enter { from {opacity:0;transform:translateY(-14px);} }
+@media(prefers-reduced-motion:reduce){.finder[open]{animation:none;}}

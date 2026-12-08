@@ -1,3 +1,4 @@
+import { SupabaseAuthService } from '../../../core/services/supabase-auth.service';
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -97,7 +98,8 @@ export class MoviePlayerComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     private sanitizer: DomSanitizer,
     private movieService: MovieService,
-    private storage: StorageService
+    private storage: StorageService,
+    private auth: SupabaseAuthService
   ) { }
 
   onPlayerLoaded(): void {
@@ -488,6 +490,7 @@ export class MoviePlayerComponent implements OnInit, AfterViewInit, OnDestroy {
       this.detailsSubscription = this.movieService.getTvDetails(id).pipe(timeout(15000)).subscribe({
         next: (data: any) => {
           this.mediaDetails = data;
+          this.rememberScreening();
           this.totalSeasons = data.number_of_seasons || 0;
           this.allSeasons = data.seasons?.length
             ? data.seasons.filter((item: any) => item.episode_count > 0 || item.season_number === this.season).map((item: any) => item.season_number).sort((a: number, b: number) => a - b)
@@ -514,6 +517,7 @@ export class MoviePlayerComponent implements OnInit, AfterViewInit, OnDestroy {
       this.detailsSubscription = this.movieService.getMovieDetails(id).pipe(timeout(15000)).subscribe({
         next: (data: any) => {
           this.mediaDetails = data;
+          this.rememberScreening();
           this.loading = false;
 
           // Set video duration for movies
@@ -531,6 +535,15 @@ export class MoviePlayerComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       });
     }
+  }
+
+  private rememberScreening(): void {
+    const series = this.mediaType === 'tv';
+    void this.auth.saveScreening({
+      tmdb_id: Number(this.movieId), media_type: series ? 'tv' : 'movie',
+      title: this.mediaDetails.title || this.mediaDetails.name,
+      season: series ? this.season : null, episode: series ? this.episode : null
+    }).catch(() => { /* History sync is independent of playback. */ });
   }
 
   loadSeasonDetails(seasonNumber: number, onLoaded?: () => void): void {

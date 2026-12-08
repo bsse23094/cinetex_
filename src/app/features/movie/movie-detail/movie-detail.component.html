@@ -1,24 +1,46 @@
-<div *ngIf="loading" class="hero-section skeleton" role="status" aria-label="Loading film details"></div>
-<div *ngIf="loadError" class="empty-state" role="alert"><h1>This title couldn't load.</h1><p>Check your connection and try again.</p><button class="btn-primary" (click)="retry()">Try again</button></div>
-<section class="hero-section detail-hero" *ngIf="movie">
-  <div class="hero-bg"><img [src]="movie.backdrop_path | backdropUrl" [alt]="movie.title + ' artwork'"></div>
-  <div class="detail-grid" aria-hidden="true"></div>
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-    <span class="detail-kicker">The collection</span>
-    <h1 class="hero-title">{{ movie.title }}</h1>
-    <div class="hero-meta">
-      <span class="match-score">{{ movie.vote_average | number:'1.1-1' }} / 10</span>
-      <span>{{ movie.release_date | date:'yyyy' }}</span>
-      <div class="genre-pills"><span class="genre-pill" *ngFor="let genre of movie.genres">{{ genre.name }}</span></div>
+@if (loading) {
+  <div class="detail-loading skeleton" role="status" aria-label="Loading film details"></div>
+} @else if (loadError) {
+  <section class="empty-state" role="alert"><h1>This film couldn't load.</h1><p>Check your connection and try again.</p><button class="btn-primary" (click)="retry()">Try again</button></section>
+} @else if (movie) {
+  <article class="dossier">
+    <header class="dossier-cover">
+      @if (movie.backdrop_path) { <img class="dossier-still" [src]="movie.backdrop_path | backdropUrl:'w1280'" alt="" fetchpriority="high"> }
+      <div class="dossier-mast"><a routerLink="/"><i class="fas fa-arrow-left" aria-hidden="true"></i> Discover</a><span>Film dossier</span></div>
+      <div class="cover-title"><span>{{ movie.release_date | date:'yyyy' }} @if (movie.runtime) { / {{ movie.runtime }} min }</span><h1>{{ movie.title }}</h1>
+        @if (directors) { <p>Directed by <strong>{{ directors }}</strong></p> }
+      </div>
+    </header>
+    <div class="dossier-body">
+      <aside class="dossier-poster"><img [src]="movie.poster_path | posterUrl:'w500'" [alt]="movie.title + ' poster'"></aside>
+      <section class="dossier-notes" aria-labelledby="synopsis-title">
+        <div class="dossier-facts">@for (genre of movie.genres; track genre.id) { <span>{{ genre.name }}</span> }
+          @if (movie.vote_average > 0) { <b><i class="fas fa-star" aria-hidden="true"></i> {{ movie.vote_average | number:'1.1-1' }} / 10</b> }
+        </div>
+        <h2 id="synopsis-title">Synopsis</h2><p>{{ movie.overview || 'A synopsis is unavailable for this film.' }}</p>
+        <div class="dossier-actions">
+          <button class="btn-primary" (click)="playMovie()"><i class="fas fa-play" aria-hidden="true"></i> Watch film</button>
+          <button class="favorite-action" (click)="toggleFavourite()" [attr.aria-pressed]="isFavorite"><i [class]="isFavorite ? 'fas fa-check' : 'far fa-heart'" aria-hidden="true"></i> {{ isFavorite ? 'Saved to favorites' : 'Favorite' }}</button>
+          <div class="dossier-rating"><small>Your rating</small><app-rating-stars [currentRating]="userRating" (ratingChange)="onChangeRating($event)"></app-rating-stars></div>
+        </div>
+      </section>
     </div>
-    <p class="hero-desc">{{ movie.overview }}</p>
-    <div class="hero-actions">
-      <button class="btn-primary" (click)="playMovie()"><i class="fas fa-play"></i> Watch film</button>
-      <button class="btn-secondary" (click)="toggleFavourite()" [class.text-accent]="isFavorite" [attr.aria-label]="isFavorite ? 'Remove from favorites' : 'Add to favorites'">
-        <i class="fas fa-heart" *ngIf="isFavorite"></i><i class="far fa-heart" *ngIf="!isFavorite"></i>
-      </button>
-      <div class="detail-rating"><app-rating-stars [currentRating]="userRating" (ratingChange)="onChangeRating($event)"></app-rating-stars></div>
-    </div>
-  </div>
-</section>
+    @if (movie.credits && movie.credits.cast.length) {
+      <section class="credits"><h2>Principal <em>cast</em></h2><div class="cast-grid">
+        @for (person of movie.credits.cast | slice:0:6; track $index) {
+          <a routerLink="/search" [queryParams]="{query:person.name}">
+            @if (person.profile_path) { <img [src]="person.profile_path | posterUrl:'w185'" alt="" loading="lazy"> } @else { <span class="cast-initial">{{ person.name.charAt(0) }}</span> }
+            <span><strong>{{ person.name }}</strong><small>{{ person.character }}</small></span>
+          </a>
+        }
+      </div></section>
+    }
+    @if (movie.similar?.results?.length) {
+      <section class="credits related"><h2>Related <em>films</em></h2><div class="related-grid">
+        @for (film of movie.similar!.results | slice:0:6; track film.id) {
+          <a [routerLink]="['/movie',film.id]"><img [src]="film.poster_path | posterUrl:'w342'" alt="" loading="lazy"><strong>{{ film.title }}</strong></a>
+        }
+      </div></section>
+    }
+  </article>
+}

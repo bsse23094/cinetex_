@@ -3,10 +3,15 @@
     <div class="header-content">
       <span class="page-eyebrow">Your collection</span>
       <h1 class="page-title">Your library</h1>
-      <p class="page-subtitle">A home for the stories you want to return to.</p>
+      <p class="page-subtitle">Your saved films, ratings and personal collections.</p>
     </div>
   </div>
 
+  <nav class="library-shortcuts" aria-label="Your library">
+    <a routerLink="/favorites"><i class="far fa-heart" aria-hidden="true"></i><span>Favorites<small>{{ favoriteCount }} saved</small></span><b aria-hidden="true">&#8599;</b></a>
+    <a routerLink="/rated"><i class="fas fa-star" aria-hidden="true"></i><span>Ratings<small>{{ ratedCount }} rated</small></span><b aria-hidden="true">&#8599;</b></a>
+  </nav>
+  <h2 class="collections-heading">Collections <small>{{ lists.length }}</small></h2>
   <div id="create-collection" class="create-list-section">
     <form (ngSubmit)="addList()" class="create-list-form">
       <div class="form-group">

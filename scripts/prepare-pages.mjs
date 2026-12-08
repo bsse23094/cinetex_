@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 const root = 'dist/cinetex/browser';
-const origin = 'https://cinetex.app';
+const origin = 'https://bsse23094.github.io/cinetex_';
 const publicPaths = ['', 'shows', 'about', 'privacy', 'terms'];
 for (const entry of await readdir(join(root, 'movie'), { withFileTypes: true })) {
   if (entry.isDirectory() && /^\d+$/.test(entry.name)) publicPaths.push('movie/' + entry.name);
@@ -12,7 +12,7 @@ const entries = [];
 for (const path of publicPaths) {
   const html = await readFile(join(root, path, 'index.html'), 'utf8');
   assert.match(html, /<h1[\s>]/, `${path || '/'} must contain rendered content`);
-  assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/cinetex.app/, 'Missing canonical URL');
+  assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/bsse23094\.github\.io\/cinetex_/, 'Missing canonical URL');
   assert.match(html, /name="description" content="[^"]{40,}/, 'Missing useful description');
   assert.doesNotMatch(html, /name="robots" content="noindex/, 'Public page marked noindex');
   assert.match(html, /application\/ld\+json/, 'Missing structured data');

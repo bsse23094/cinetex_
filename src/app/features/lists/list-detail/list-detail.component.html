@@ -1,8 +1,8 @@
 <div class="list-detail-container" *ngIf="list">
   <div class="list-header">
     <div class="list-info">
-      <span class="page-eyebrow">Personal archive / Collection</span>
-      <h2 class="list-title">{{ list.title }}</h2>
+      <span class="page-eyebrow">Your collection</span>
+      <h1 class="list-title">{{ list.title }}</h1>
       <div class="list-meta">
         <span class="count">
           <i class="fas fa-film"></i>
@@ -12,7 +12,7 @@
     </div>
     <button class="btn-secondary" routerLink="/lists">
       <i class="fas fa-arrow-left"></i>
-      Back to Lists
+      Back to library
     </button>
   </div>
 
@@ -46,7 +46,7 @@
         <i class="fas fa-film"></i>
       </div>
       <h3>No movies in this list yet</h3>
-      <p>Start adding movies to build your collection</p>
+      <p>Open a title in the player and choose Add to collection.</p><a class="browse-btn" routerLink="/">Browse titles <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
     </div>
   </ng-template>
 </div>
@@ -59,6 +59,6 @@
   <p>The list you're looking for doesn't exist</p>
   <button class="btn-secondary" routerLink="/lists">
     <i class="fas fa-arrow-left"></i>
-    Back to Lists
+    Back to library
   </button>
 </div>

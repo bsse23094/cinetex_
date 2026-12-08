@@ -1,0 +1,27 @@
+.search-results-page {padding-top:0;}
+.search-head {margin-inline:calc(-1 * var(--gutter));padding:16px var(--gutter) 30px;background:#ece9df;color:#23251e;gap:14px 5vw;}
+.search-head .search-back,.search-eyebrow,.search-page-form label {color:#5b564c;}
+.search-head h1 {margin-top:4px;line-height:1.02;}
+.search-head h1 em {color:#26271e;font:800 clamp(46px,6.5vw,102px)/.99 var(--font-poster);text-transform:uppercase;letter-spacing:-.035em;}
+.search-period {color:#9a442c;}
+.search-page-field {border:1px solid #8b897a;background:#f6f3eb;min-height:52px;padding:3px 4px 3px 12px;}
+.search-page-field input {background:transparent;color:#25261f;}
+.search-page-field>svg,.search-page-field .clear-search {color:#634437;}
+.search-page-field input::placeholder {color:#716e61;}
+.search-page-field button[type=submit] {background:#24251e;color:#fff6e9;border-radius:0;}
+.first-match {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);border:1px solid var(--outline);background:var(--surface-1);margin-bottom:28px;}
+.match-still {width:100%;height:100%;max-height:245px;min-height:180px;object-fit:cover;}
+.first-match>div {align-self:center;padding:20px clamp(18px,3vw,40px);min-width:0;}
+.first-match small {font:11px var(--font-mono);text-transform:uppercase;color:var(--accent);letter-spacing:.08em;}
+.first-match h2 {font:800 clamp(26px,3.2vw,52px)/1 var(--font-poster);margin:7px 0;text-transform:uppercase;overflow-wrap:anywhere;}
+.first-match p {color:var(--on-surface-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.match-actions {display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+.match-actions button,.match-actions a {min-height:44px;display:inline-flex;align-items:center;gap:8px;font:650 13px var(--font-body);}
+.match-actions button {background:var(--accent);color:#211c15;padding:0 14px;}
+.match-actions a {text-decoration:underline;text-underline-offset:4px;}
+@media(max-width:700px){.search-head {grid-template-columns:1fr;gap:12px;padding-block:10px 22px;}.first-match{grid-template-columns:1fr;}.match-still{min-height:0;height:125px;}.first-match>div{padding:16px;}.match-actions{margin-top:6px;}}
+
+.result-poster {width:100%;display:block;padding:0;}
+.search-grid .card-title a:hover {color:var(--accent);text-decoration:underline;text-underline-offset:3px;}
+.search-list .result-watch {padding:0;min-height:44px;}
+.cinema-rows .card-title a:hover {color:var(--accent);text-decoration:underline;text-underline-offset:3px;}

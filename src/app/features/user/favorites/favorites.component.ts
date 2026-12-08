@@ -20,6 +20,12 @@ import { PosterUrlPipe } from '../../../shared/pipes/poster-url.pipe';
 export class FavoritesComponent implements OnInit {
   user?: User;
   favoriteMovies: Movie[] = [];
+  favoriteQuery = '';
+  get visibleFavorites(): Movie[] {
+    const query = this.favoriteQuery.trim().toLocaleLowerCase();
+    return this.favoriteMovies.filter(movie => movie.title.toLocaleLowerCase().includes(query));
+  }
+
   ratingMovieId: number | null = null;
   ratings: { [key: number]: number } = {};
 

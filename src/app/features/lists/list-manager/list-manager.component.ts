@@ -18,12 +18,16 @@ import { StorageService } from '../../../core/services/storage.service';
 export class ListManagerComponent implements OnInit {
   lists: MovieList[] = [];
   newListTitle = '';
+  favoriteCount = 0;
+  ratedCount = 0;
 
   constructor(
     private storage: StorageService
   ) {}
 
   ngOnInit() {
+    this.favoriteCount = this.storage.getCurrentUser()?.favoriteMovieIds.length || 0;
+    this.ratedCount = Object.values(this.storage.get<Record<string,number>>('ratings') || {}).filter(value => value > 0).length;
     this.lists = this.storage.getLists();
   }
 

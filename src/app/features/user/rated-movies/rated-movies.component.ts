@@ -16,13 +16,18 @@ import { Movie } from '../../../core/models/movie.model';
 export class RatedMoviesComponent implements OnInit {
   ratedMovies: { movie: Movie, rating: number }[] = [];
 
+  minimumRating = 1;
+  get visibleRatings() {
+    return this.ratedMovies.filter(item => item.rating >= this.minimumRating);
+  }
+
   constructor(private storage: StorageService) {}
 
   ngOnInit() {
     const ratings = this.storage.get<{ [key: number]: number }>('ratings') || {};
     const ratedIds = Object.keys(ratings).map(id => +id).filter(id => ratings[id] > 0);
     const movies: Movie[] = this.storage.getMoviesByIds(ratedIds);
-    this.ratedMovies = movies.map((movie: Movie) => ({ movie, rating: ratings[movie.id] }));
+    this.ratedMovies = movies.map((movie: Movie) => ({ movie, rating: ratings[movie.id] })).sort((a,b) => b.rating - a.rating || a.movie.title.localeCompare(b.movie.title));
   }
 
 

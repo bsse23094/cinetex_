@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SupabaseAuthService } from '../../core/services/supabase-auth.service';
 
 @Component({
   selector: 'app-auth',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.css'
 })
@@ -20,15 +20,6 @@ export class AuthComponent {
   isSubmitting = false;
   errorMessage = '';
   noticeMessage = '';
-
-  readonly posters = [
-    'https://image.tmdb.org/t/p/w780/8cdWjvZK8f4qfJ2nT2pYB0Y4x5y.jpg',
-    'https://image.tmdb.org/t/p/w780/q719jXXEzOoYaps6babgKnONONX.jpg',
-    'https://image.tmdb.org/t/p/w780/9Gtg2DzBhmYamXBS1hKAhiwbBKS.jpg',
-    'https://image.tmdb.org/t/p/w780/6POBWybSBDBKjSs1VAQcnQC1qyt.jpg',
-    'https://image.tmdb.org/t/p/w780/2uNW4WbgBXL25BAbXGLnLqX71Sw.jpg',
-    'https://image.tmdb.org/t/p/w780/fSRb7vyIP8rQpL0I47P3qUsEKX3.jpg'
-  ];
 
   constructor(private readonly auth: SupabaseAuthService, private readonly router: Router) {}
 

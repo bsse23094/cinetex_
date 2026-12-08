@@ -4,8 +4,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { AuthUser, SupabaseAuthService } from '../../../core/services/supabase-auth.service';
+import { Subscription, catchError, from, map, of, switchMap } from 'rxjs';
+import { AuthUser, RecentScreening, SupabaseAuthService } from '../../../core/services/supabase-auth.service';
 
 @Component({
   selector: 'app-profile',
@@ -16,12 +16,50 @@ import { AuthUser, SupabaseAuthService } from '../../../core/services/supabase-a
 })
 export class ProfileComponent implements OnInit, OnDestroy {
   user: AuthUser | null = null;
+  screenings: RecentScreening[] = [];
+  historyState: 'loading' | 'ready' | 'error' = 'loading';
+  removing: RecentScreening | null = null;
+  historyMessage = '';
   private userSubscription?: Subscription;
 
   constructor(private readonly auth: SupabaseAuthService, private readonly router: Router) {}
 
   ngOnInit(): void {
-    this.userSubscription = this.auth.user$.subscribe((user) => this.user = user);
+    this.loadHistory();
+  }
+
+  loadHistory(): void {
+    this.userSubscription?.unsubscribe();
+    this.userSubscription = this.auth.user$.pipe(switchMap(user => {
+      this.user = user;
+      this.historyMessage = '';
+      this.removing = null;
+      this.screenings = [];
+      this.historyState = 'loading';
+      return (user ? from(this.auth.getRecentScreenings()) : of([])).pipe(
+        map(items => ({ items, state: 'ready' as const })),
+        catchError(() => of({ items: [], state: 'error' as const }))
+      );
+    })).subscribe(result => {
+      this.screenings = result.items;
+      this.historyState = result.state;
+    });
+  }
+
+  async removeScreening(film: RecentScreening): Promise<void> {
+    if (this.removing) return;
+    this.removing = film;
+    this.historyMessage = '';
+    try {
+      await this.auth.removeScreening(film);
+      if (this.removing !== film) return;
+      this.screenings = this.screenings.filter(item => item !== film);
+      this.historyMessage = film.title + ' removed from viewing history.';
+    } catch {
+      if (this.removing === film) this.historyMessage = 'Unable to remove this title. Try again.';
+    } finally {
+      if (this.removing === film) this.removing = null;
+    }
   }
 
   ngOnDestroy(): void {

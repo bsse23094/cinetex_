@@ -5,5 +5,5 @@ import { AppComponent } from './app/app.component';
 import { finishOpeningScreen, showOpeningError } from './app/shared/opening-screen';
 
 bootstrapApplication(AppComponent, appConfig)
-  .then(app => { void finishOpeningScreen(app); })
+  .then(() => finishOpeningScreen())
   .catch((err) => { console.error(err); showOpeningError(); });

@@ -50,32 +50,13 @@
   overflow-wrap: anywhere;
 }
 
-.profile-summary {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin: 32px 0;
-}
-
-.profile-summary div {
-  display: grid;
-  gap: 12px;
-  padding: 24px;
-  background: var(--surface-1);
-  border: 1px solid var(--outline-variant);
-  border-radius: 6px;
-}
-
-.profile-summary span {
-  font-size: 11px;
-  color: var(--on-surface-muted);
-}
-
-.profile-summary strong {
-  font-weight: 500;
-  font-size: 13px;
-}
-
+.recent-screenings {margin:32px 0;}
+.recent-screenings h2 {font:400 36px var(--font-editorial);margin-bottom:16px;}
+.recent-screenings p,.recent-screenings small {color:var(--on-surface-muted);}
+.recent-screenings a {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--outline-variant);}
+.recent-screenings a:hover,.history-retry {color:var(--accent);}
+.recent-screenings strong,.recent-screenings small {display:block;}
+.history-retry {text-decoration:underline;min-height:44px;}
 .profile-signout {
   display: inline-flex;
   align-items: center;
@@ -111,3 +92,16 @@
     padding-top: 45px;
   }
 }
+
+.history-entry {display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--outline-variant);}
+.history-entry a {flex:1;min-width:0;border:0;}
+.history-entry strong {overflow-wrap:anywhere;}
+.history-entry button {color:var(--on-surface-muted);font:12px var(--font-body);text-decoration:underline;min-height:44px;}
+.history-entry button:hover {color:var(--accent);}
+.profile-header h1,.profile-empty h1 {font-family:var(--font-poster);text-transform:uppercase;font-weight:800;}
+
+.profile-links {display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid var(--outline);padding-block:8px;}
+.profile-links a {display:flex;min-height:44px;align-items:center;gap:8px;}
+.profile-links i,.profile-links a:hover {color:var(--accent);}
+.profile-avatar {border-radius:0;background:var(--accent);color:var(--surface-base);font:800 36px var(--font-poster);}
+.recent-screenings h2 {font:italic 500 34px var(--font-script);letter-spacing:-.055em;}

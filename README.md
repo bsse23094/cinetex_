@@ -195,11 +195,8 @@ Cinetex is fully optimized for mobile devices:
 ### GitHub Pages
 
 ```bash
-# Build for GitHub Pages
-ng build --configuration production --base-href /cinetex_/
-
-# Deploy using angular-cli-ghpages
-npx angular-cli-ghpages --dir=dist/cinetex/browser
+# Build, validate, and deploy to GitHub Pages
+npm run deploy:pages
 ```
 
 ---

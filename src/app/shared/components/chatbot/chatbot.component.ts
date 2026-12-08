@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, inject, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -14,7 +14,14 @@ import { PosterUrlPipe } from '../../pipes/poster-url.pipe';
 export class ChatbotComponent implements OnInit, OnDestroy {
   @ViewChild('messagesContainer') messagesContainer?: ElementRef<HTMLElement>;
   @ViewChild('messageInput') messageInput?: ElementRef<HTMLTextAreaElement>;
-  @ViewChild('chatTrigger') chatTrigger?: ElementRef<HTMLButtonElement>;
+  @Output() closed = new EventEmitter<void>();
+  @Input() set open(value: boolean) {
+    this.isOpen = value;
+    if (value) this.afterRender(() => {
+      this.scrollToBottom();
+      this.messageInput?.nativeElement.focus();
+    });
+  }
   private chatbotService = inject(ChatbotService);
   private request?: Subscription;
   private picksRequest?: Subscription;
@@ -29,12 +36,10 @@ export class ChatbotComponent implements OnInit, OnDestroy {
     { label: 'Keep me guessing', note: 'One more twist', message: 'Recommend three clever, suspenseful thrillers. Keep it spoiler-free.' }
   ];
   ngOnInit(): void { this.messages = this.chatbotService.getConversationHistory(); }
-  toggleChat(): void {
-    if (this.isOpen) { this.closeChat(); return; }
-    this.isOpen = true;
-    this.afterRender(() => { this.scrollToBottom(); this.messageInput?.nativeElement.focus(); });
+  closeChat(): void {
+    this.isOpen = false;
+    this.closed.emit();
   }
-  closeChat(): void { this.isOpen = false; this.chatTrigger?.nativeElement.focus(); }
   sendMessage(): void {
     const message = this.userMessage.trim().slice(0, 1200);
     if (!message || this.isLoading) return;

@@ -1,3 +1,4 @@
+import { FilmFinderComponent } from './shared/components/film-finder/film-finder.component';
 // src/app/app.component.ts
 import { Component, OnInit, OnDestroy, AfterViewInit, HostListener, inject, Renderer2, ElementRef, ViewChild, NgZone, PLATFORM_ID } from '@angular/core';
 import { FocusTrapDirective } from './shared/directives/focus-trap.directive';
@@ -14,7 +15,7 @@ import { SeoService } from './core/services/seo.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, FocusTrapDirective, FooterComponent, ChatbotComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, FocusTrapDirective, FooterComponent, ChatbotComponent, FilmFinderComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
@@ -26,7 +27,16 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   isPlayerRoute = false;
   isDiscoveryRoute = true;
   headerQuery = '';
-  @ViewChild('headerSearch') headerSearch?: ElementRef<HTMLInputElement>;
+  conciergeOpen = false;
+  @ViewChild('conciergeTrigger') conciergeTrigger?: ElementRef<HTMLButtonElement>;
+  @ViewChild('mobileMenuTrigger') mobileMenuTrigger?: ElementRef<HTMLButtonElement>;
+  @ViewChild(FilmFinderComponent) finder?: FilmFinderComponent;
+  readonly sections = [
+    {path: '/', name: 'Discover', icon: 'fa-film'},
+    {path: '/lists', name: 'Library', icon: 'fa-layer-group'},
+    {path: '/favorites', name: 'Favorites', icon: 'fa-heart'},
+    {path: '/rated', name: 'Ratings', icon: 'fa-star'}
+  ];
   authUser: AuthUser | null = null;
   @ViewChild('mainContent') mainContent?: ElementRef<HTMLElement>;
   private router = inject(Router);
@@ -51,16 +61,18 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit() {
     this.seo.start();
-    this.isDiscoveryRoute = ['/', '/search'].includes(this.router.url.split('?')[0]);
+    this.isDiscoveryRoute = ['/', '/search', '/shows'].includes(this.router.url.split('?')[0]);
     this.isAuthRoute = this.router.url.startsWith('/auth');
     this.isPlayerRoute = this.router.url.startsWith('/watch');
     this.headerQuery = this.router.parseUrl(this.router.url).queryParams['query'] || '';
     this.authRouteSubscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => {
-        this.isDiscoveryRoute = ['/', '/search'].includes(event.urlAfterRedirects.split('?')[0]);
+        this.isDiscoveryRoute = ['/', '/search', '/shows'].includes(event.urlAfterRedirects.split('?')[0]);
         this.isAuthRoute = event.urlAfterRedirects.startsWith('/auth');
         this.isPlayerRoute = event.urlAfterRedirects.startsWith('/watch');
+        this.finder?.close();
+        this.conciergeOpen = false;
         this.headerQuery = this.router.parseUrl(event.urlAfterRedirects).queryParams['query'] || '';
         if (this.mobileMenuOpen) this.closeMobileMenu();
       });
@@ -204,11 +216,32 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const target = event.target;
     if (!command && target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.getAttribute('role') === 'combobox')) return;
     event.preventDefault();
+    this.openFinder();
+  }
+
+  openFinder(): void {
+    this.conciergeOpen = false;
+    if (this.mobileMenuOpen) {
+      this.closeMobileMenu();
+      requestAnimationFrame(() => this.finder?.open(this.headerQuery));
+    } else {
+      this.finder?.open(this.headerQuery);
+    }
+  }
+
+  openConcierge(): void {
     if (this.mobileMenuOpen) this.closeMobileMenu();
-    requestAnimationFrame(() => this.headerSearch?.nativeElement.focus());
+    this.conciergeOpen = true;
+  }
+
+  closeConcierge(): void {
+    this.conciergeOpen = false;
+    const trigger = window.innerWidth <= 1050 ? this.mobileMenuTrigger : this.conciergeTrigger;
+    trigger?.nativeElement.focus();
   }
 
   toggleMobileMenu() {
+    this.conciergeOpen = false;
     this.mobileMenuOpen = !this.mobileMenuOpen;
     this.updateBodyOverflow();
   }
@@ -226,13 +259,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     } else {
       this.renderer.removeStyle(body, 'overflow');
       this.lenis?.start();
-    }
-  }
-
-  onSearch(query: string) {
-    if (query.trim()) {
-      this.router.navigate(['/search'], { queryParams: { query: query.trim() } });
-      this.closeMobileMenu();
     }
   }
 

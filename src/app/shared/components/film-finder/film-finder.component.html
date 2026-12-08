@@ -1,0 +1,32 @@
+<dialog #dialog class="finder" aria-labelledby="finder-title" data-lenis-prevent (close)="cancelLookup()" (keydown.escape)="$event.preventDefault(); $event.stopPropagation(); close()" (keydown.arrowdown)="moveSelection($event, 1)" (keydown.arrowup)="moveSelection($event, -1)" (click)="$event.target === dialog && close()">
+  <div class="finder-sheet">
+    <header><h2 id="finder-title">Film <em>finder</em></h2><button type="button" class="finder-close" aria-label="Close search" (click)="close()">&#215;</button></header>
+    <form role="search" (submit)="$event.preventDefault(); search()">
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <input #input autofocus type="search" aria-label="Search films, series and people" placeholder="A title, a director, an actor..." maxlength="200" autocomplete="off" (input)="lookup(input.value)">
+      <button type="submit" aria-label="Show all search results" [disabled]="!query">&#8594;</button>
+    </form>
+    @if (state === 'idle') {
+      <h3>In the programme</h3>
+      <div class="finder-programme">
+        @for (film of programme; track film.id) {
+          <a [routerLink]="['/movie',film.id]" (click)="close()"><img [src]="'assets/programme/' + film.id + '.jpg'" alt=""><strong>{{ film.title }}</strong></a>
+        }
+      </div>
+    } @else {
+      <div class="finder-results" aria-live="polite">
+        @if (state === 'loading') { <p>Searching&hellip;</p> }
+        @if (state === 'failed') { <p>Quick results are unavailable.</p> }
+        @if (state === 'ready' && !hits.length) { <p>No matches for &ldquo;{{ query }}&rdquo;.</p> }
+        @for (hit of hits; track hit.media_type + hit.id) {
+          <button type="button" class="hit" (click)="select(hit)">
+            <img [src]="(hit.poster_path || hit.profile_path || null) | posterUrl:'w92'" alt="">
+            <strong>{{ hit.title || hit.name }}</strong>
+            <small>{{ hit.media_type === 'tv' ? 'Series' : hit.media_type === 'person' ? 'Person' : 'Film' }} {{ (hit.release_date || hit.first_air_date || '').slice(0,4) }}</small>
+          </button>
+        }
+      </div>
+      <button type="button" class="all-results" (click)="search()">Search the full catalogue <span aria-hidden="true">&#8594;</span></button>
+    }
+  </div>
+</dialog>
