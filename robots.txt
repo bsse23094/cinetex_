@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bsse23094.github.io/cinetex_/sitemap.xml
+Sitemap: https://cinetex.tech/sitemap.xml
