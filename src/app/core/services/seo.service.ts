@@ -4,7 +4,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
-const origin = 'https://bsse23094.github.io/cinetex_';
+const origin = 'https://cinetex.tech';
 const homeTitle = 'Cinetex — Discover Movies, TV Shows & Anime';
 const homeDescription = 'Find your next movie, TV series or anime on Cinetex. Explore popular and top-rated titles, discover recommendations, and save your favorites in personal collections.';
 const pages: Record<string, [string, string, boolean?]> = {

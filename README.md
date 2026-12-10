@@ -11,7 +11,7 @@
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare)](https://workers.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-[Live Demo](https://bsse23094.github.io/cinetex_/) • [Report Bug](https://github.com/bsse23094/cinetex_/issues) • [Request Feature](https://github.com/bsse23094/cinetex_/issues)
+[Live Demo](https://cinetex.tech/) • [Report Bug](https://github.com/bsse23094/cinetex_/issues) • [Request Feature](https://github.com/bsse23094/cinetex_/issues)
 
 </div>
 
@@ -78,7 +78,7 @@ Open [http://localhost:4200](http://localhost:4200) in your browser.
 
 ```bash
 # Build for production
-ng build --configuration production --base-href /cinetex_/
+ng build --configuration production --base-href /
 
 # The build artifacts will be in dist/cinetex/browser/
 ```
