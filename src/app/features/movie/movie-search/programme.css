@@ -26,6 +26,8 @@
   touch-action: pan-y pinch-zoom;
 }
 .programme-still {
+  translate: 0 var(--film-scroll-y, 0px);
+  scale: var(--film-scroll-scale, 1);
   object-fit: cover;
   object-position: 50% 49%;
   visibility: hidden;

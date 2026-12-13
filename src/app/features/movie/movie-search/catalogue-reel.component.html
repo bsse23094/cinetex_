@@ -1,6 +1,6 @@
 <section aria-label="Catalogue reel">
   @if (movies[index]; as title) {
-    <div class="screen">
+    <div class="screen" appScrollCue="art">
       @for (film of [title]; track film.id) {
         <img
           class="still"

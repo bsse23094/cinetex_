@@ -1,3 +1,4 @@
+import { ScrollCueDirective } from '../../../shared/directives/scroll-cue.directive';
 import { FilmTitleComponent } from '../../../shared/components/film-title.component';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, ViewChild } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -9,7 +10,7 @@ import { PosterUrlPipe } from '../../../shared/pipes/poster-url.pipe';
 @Component({
   selector: 'app-catalogue-reel',
   standalone: true,
-  imports: [FilmTitleComponent, RouterLink, BackdropUrlPipe, PosterUrlPipe, DatePipe, DecimalPipe],
+  imports: [ScrollCueDirective, FilmTitleComponent, RouterLink, BackdropUrlPipe, PosterUrlPipe, DatePipe, DecimalPipe],
   templateUrl: './catalogue-reel.component.html',
   styleUrl: './catalogue-reel.component.css',
 })

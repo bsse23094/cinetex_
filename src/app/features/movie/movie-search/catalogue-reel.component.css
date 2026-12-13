@@ -17,13 +17,8 @@
   z-index: -1;
 }
 .still {
-  animation: project 0.3s ease-out;
-}
-@keyframes project {
-  from {
-    opacity: 0.5;
-    transform: translateY(8px);
-  }
+  translate: 0 var(--film-scroll-y, 0px);
+  scale: var(--film-scroll-scale, 1);
 }
 .screen:after {
   content: '';

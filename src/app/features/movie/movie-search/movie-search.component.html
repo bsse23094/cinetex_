@@ -4,7 +4,7 @@
       [style.--tint]="featuredMovie.accent" aria-label="Featured films"
       (keydown.escape)="indexOpen = false; indexButton.focus()"
       (keydown.arrowleft)="stepFeatured(-1)" (keydown.arrowright)="stepFeatured(1)">
-      <div class="projection" (touchstart)="startPosterSwipe($event)"
+      <div class="projection" appScrollCue="art" (touchstart)="startPosterSwipe($event)"
         (touchend)="endPosterSwipe($event)" (touchcancel)="swipeStart = null">
         @for (film of featuredChoices; track film.id; let i = $index) {
           <img class="programme-still" [class.previous]="i === previousIndex" [class.selected]="i === featuredIndex"
