@@ -1,6 +1,7 @@
 name = "cinetex-chatbot"
 main = "worker.js"
 compatibility_date = "2025-09-01"
+compatibility_flags = ["fetch_redirect_error"]
 
 [[ratelimits]]
 name = "CHAT_LIMIT"
