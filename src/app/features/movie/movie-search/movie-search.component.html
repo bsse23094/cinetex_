@@ -1,156 +1,216 @@
 <section class="cinema-page">
-  <section class="programme" *ngIf="!query" [attr.data-film]="featuredIndex" aria-label="Future worlds film programme">
-    <header class="edition-head">
-      <span><i aria-hidden="true"></i> The film programme</span>
-      <em>Future worlds</em>
-    </header>
-
-    <div class="programme-body">
-    @for (film of [featuredMovie]; track film.id) {
-      <div class="programme-scene">
-        <div class="programme-copy">
-          <p class="byline">A film by <strong>{{ film.director }}</strong></p>
-          <h1 [attr.aria-label]="film.title">
-            <span class="title-line" aria-hidden="true"><b>{{ film.headline }}</b></span>
-            <span class="title-script" aria-hidden="true"><em>{{ film.subtitle }}</em></span>
-          </h1>
-          <div class="film-facts"><span>{{ film.release_date | date:'yyyy' }}</span><span>{{ film.genre }}</span><span>{{ film.duration }}</span></div>
-          <p class="programme-note">{{ film.overview }}</p>
-          <div class="programme-actions">
-            <button class="screen-film" (click)="watchMedia(film)"><i class="fas fa-play" aria-hidden="true"></i> Watch film</button>
-            <button class="programme-save" (click)="addToFavorites(film)" [attr.aria-pressed]="isFeaturedFavorite">
-              <i class="fas" [class.fa-plus]="!isFeaturedFavorite" [class.fa-check]="isFeaturedFavorite" aria-hidden="true"></i>{{ isFeaturedFavorite ? 'Saved' : 'Favorite' }}
-            </button>
-            <a class="dossier-link" [routerLink]="['/movie', film.id]">Details <span aria-hidden="true">&#8599;</span></a>
-          </div>
-        </div>
-        <div class="print-wall" (touchstart)="startPosterSwipe($event)" (touchend)="endPosterSwipe($event)" (touchcancel)="swipeStart = null">
-          <img class="wall-still" [src]="'assets/programme/' + film.id + '.jpg'" alt="">
-          <div class="wall-tone"></div>
-          <div class="print-mount">
-            <img class="programme-still" [src]="'assets/programme/' + film.id + '-print.jpg'" [alt]="film.title + ' theatrical poster'" fetchpriority="high">
-          </div>
-
-        </div>
+  @if (!query && !catalogue) {
+    <section class="programme" [appProjection]="indexOpen ? 'index' : featuredIndex"
+      [style.--tint]="featuredMovie.accent" aria-label="Featured films"
+      (keydown.escape)="indexOpen = false; indexButton.focus()"
+      (keydown.arrowleft)="stepFeatured(-1)" (keydown.arrowright)="stepFeatured(1)">
+      <div class="projection" (touchstart)="startPosterSwipe($event)"
+        (touchend)="endPosterSwipe($event)" (touchcancel)="swipeStart = null">
+        @for (film of featuredChoices; track film.id; let i = $index) {
+          <img class="programme-still" [class.previous]="i === previousIndex" [class.selected]="i === featuredIndex"
+            [attr.data-id]="film.id" [src]="'assets/programme/' + film.id + '.jpg'"
+            [attr.fetchpriority]="i === 0 ? 'high' : 'low'" alt="" />
+        }
       </div>
-    }
-          <div class="print-controls">
-            <button aria-label="Previous featured film" (click)="stepFeatured(-1)">&#8592;</button>
-            <span aria-live="polite">0{{ featuredIndex + 1 }} / 0{{ featuredChoices.length }}</span>
-            <button aria-label="Next featured film" (click)="stepFeatured(1)">&#8594;</button>
-          </div>
-    </div>
-    <div class="programme-strip" role="group" aria-label="Choose a featured film">
-      <button *ngFor="let film of featuredChoices; index as i" [attr.aria-pressed]="featuredIndex === i" (click)="selectFeatured(i)">
-        <span class="film-index" aria-hidden="true">0{{ i + 1 }}</span><strong>{{ film.title }}</strong><span class="index-year">{{ film.release_date | date:'yyyy' }}</span>
+      <button class="index-toggle" #indexButton (click)="indexOpen = !indexOpen" [attr.aria-expanded]="indexOpen">
+        <i [class]="indexOpen ? 'fas fa-times' : 'fas fa-index'" aria-hidden="true"></i>
+        {{ indexOpen ? 'Close index' : 'Film index' }}
       </button>
-    </div>
-  </section>
-  <aside class="return-screening" *ngIf="!query && recentScreening as recent">
-    <span>Recently opened</span>
-    <a [routerLink]="['/watch',recent.tmdb_id]" [queryParams]="recent.media_type === 'tv' ? {type:'tv',season:recent.season ?? 1,episode:recent.episode ?? 1} : {}">
-      <i class="fas fa-play" aria-hidden="true"></i>{{ recent.title }}<small *ngIf="recent.season !== null">S{{ recent.season }} E{{ recent.episode }}</small>
-    </a>
-    <a routerLink="/profile">History &#8599;</a>
-  </aside>
-  <p class="catalogue-loading" *ngIf="!query && discoveryLoading" role="status">Loading the film catalogue&hellip;</p>
-
-  <div class="discovery-error" *ngIf="!query && discoveryError" role="alert">
-    <h2>The live catalogue is unavailable.</h2><p>Check your connection and try again.</p><button class="btn-primary" (click)="loadRecommendedContent()">Try again</button>
-  </div>
-
-  <div id="discover" class="discovery-toolbar" *ngIf="!query && !discoveryLoading && !discoveryError">
-    <div><h2>The <em>catalogue</em></h2></div>
-    <div class="browse-tabs" role="group" aria-label="Browse by format">
-      <button *ngFor="let category of browseCategories" [class.active]="browseCategory === category.key" [attr.aria-pressed]="browseCategory === category.key" (click)="browseCategory = category.key">{{ category.label }}</button>
-    </div>
-  </div>
-
-  <p class="catalogue-loading" role="status" *ngIf="!query && !discoveryLoading && !discoveryError && !contentRows.length">{{ shelvesPending ? 'Loading these titles...' : 'No titles available in this category.' }}</p>
-  <div class="content-rows cinema-rows" *ngIf="!query && !discoveryLoading">
-    <section appFilmRail #rail="filmRail" class="slider-row" [class.landscape-row]="rowIndex === 0" *ngFor="let row of contentRows; let rowIndex = index; trackBy: trackRow" data-reveal-row>
-      <div class="row-heading">
-        <div class="row-header-copy"><h2 class="row-title">{{ row.title }}</h2></div>
-        <div class="slider-nav-arrows"><span class="rail-count" aria-hidden="true">{{ rail.range }}</span>
-          <button class="nav-arrow" (click)="rail.previous()" [disabled]="rail.atStart" [attr.aria-label]="'Previous ' + row.title + ' titles'" [attr.aria-controls]="'slider-' + rowIndex"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7" /></svg></button>
-          <button class="nav-arrow" (click)="rail.next()" [disabled]="rail.atEnd" [attr.aria-label]="'Next ' + row.title + ' titles'" [attr.aria-controls]="'slider-' + rowIndex"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></button>
-        </div>
-      </div>
-      <div class="slider-container" data-slider-track [id]="'slider-' + rowIndex" [attr.aria-label]="row.title + ' titles'" tabindex="0">
-        <div class="slider-track">
-          <article class="movie-card" data-slider-item appCinemaHover *ngFor="let movie of row.movies">
-            <button class="poster-container result-poster" type="button" (click)="watchMedia(movie)" [attr.aria-label]="'Watch ' + getTitle(movie)">
-              <img [src]="rowIndex === 0 && movie.backdrop_path ? (movie.backdrop_path | backdropUrl) : (movie.poster_path | posterUrl:'w500')" [alt]="getTitle(movie)" loading="lazy" decoding="async">
-              <span class="card-format">{{ getMediaType(movie) === 'tv' ? 'Series' : 'Film' }}</span>
-              <span class="card-overlay"><span class="play-btn-small"><i class="fas fa-play" aria-hidden="true"></i></span></span>
+      @if (indexOpen) {
+        <div class="contact-sheet">
+          @for (film of featuredChoices; track film.id; let i = $index) {
+            <button class="shutter" [attr.aria-pressed]="featuredIndex === i"
+              (click)="selectFeatured(i); indexOpen = false; indexButton.focus()">
+              <img [src]="'assets/programme/' + film.id + '.jpg'" alt="" />
+              <small>0{{ i + 1 }}</small><strong>{{ film.title }}</strong>
+              <span>{{ film.director }} · {{ film.release_date | date: 'yyyy' }}</span>
             </button>
-            <div class="card-info"><h3 class="card-title"><a [routerLink]="[getMediaType(movie) === 'tv' ? '/watch' : '/movie', movie.id]" [queryParams]="getMediaType(movie) === 'tv' ? {type:'tv', season:1, episode:1} : {}">{{ getTitle(movie) }}</a></h3><div class="card-meta"><span>{{ getReleaseDate(movie) | date:'yyyy' }}</span><span><i class="fas fa-star" aria-hidden="true"></i> {{ movie.vote_average | number:'1.1-1' }}</span></div></div>
-          </article>
+          }
         </div>
-      </div>
-      <div class="rail-progress" aria-hidden="true"><span [style.width.%]="15 + rail.progress * 85"></span></div>
+      } @else {
+        <div class="programme-copy">
+          <div aria-live="polite" aria-atomic="true">
+            @for (film of [featuredMovie]; track film.id) {
+              <div class="feature-text">
+                <h1 [attr.aria-label]="film.title"><app-film-title [film]="film" /></h1>
+                <div class="film-facts"><span>{{ film.director }}</span><span>{{ film.release_date | date: 'yyyy' }}</span><span>{{ film.duration }}</span><span>{{ film.genre }}</span></div>
+              </div>
+            }
+          </div>
+          <div class="programme-actions">
+            <button class="screen-film" (click)="watchMedia(featuredMovie)"><i class="fas fa-play" aria-hidden="true"></i> Watch now</button>
+            <a class="dossier-link" [routerLink]="['/movie', featuredMovie.id]">Details ↗</a>
+            <button class="programme-save" (click)="addToFavorites(featuredMovie)" [attr.aria-pressed]="isFeaturedFavorite" aria-label="Favorite">
+              <i [class]="isFeaturedFavorite ? 'fas fa-heart' : 'far fa-heart'" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+        <div class="transport">
+          <button class="previous-film" aria-label="Previous featured film" (click)="stepFeatured(-1)"><i class="fas fa-arrow-left"></i></button>
+          <span class="counter">0{{ featuredIndex + 1 }}</span>
+          <div class="programme-strip" role="group" aria-label="Choose a featured film. Drag or use the arrow keys."
+            (pointerdown)="startScrub($event)" (pointermove)="scrub($event)" (lostpointercapture)="stopScrub()">
+            @for (film of featuredChoices; track film.id; let i = $index) {
+              <button [attr.aria-pressed]="featuredIndex === i" (click)="selectFeatured(i)" [attr.aria-label]="film.title" [title]="film.title"></button>
+            }
+          </div>
+          <span class="counter">0{{ featuredChoices.length }}</span>
+          <button class="next-film" aria-label="Next featured film" (click)="stepFeatured(1)"><i class="fas fa-arrow-right"></i></button>
+        </div>
+      }
     </section>
-  </div>
-
-  <section class="mood-section" *ngIf="!query && !discoveryLoading && moodFeature as moodMovie" data-reveal aria-labelledby="mood-title">
-    <div class="mood-intro">
-      <h2 id="mood-title">By <em>mood</em></h2>
-      <p>Choose a mood for tonight's film.</p>
-      <div class="mood-switch" role="group" aria-label="Choose a viewing mood">
-        <button *ngFor="let mood of moodOptions" [class.active]="activeMood === mood.key" [disabled]="!moodAvailable(mood.key)" [attr.aria-pressed]="activeMood === mood.key" (click)="setMood(mood.key)">{{ mood.label }}<i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>
-      </div>
-    </div>
-    <div class="mood-feature" aria-live="polite">
-      <img class="mood-backdrop" [src]="moodMovie.backdrop_path | backdropUrl:'w1280'" alt="" loading="lazy">
-      <div class="mood-feature-copy"><span class="mood-feature-kicker">{{ moodLabel }} / {{ getReleaseDate(moodMovie) | date:'yyyy' }}</span><h3>{{ getTitle(moodMovie) }}</h3><p>{{ moodNote }}</p><button class="mood-watch" (click)="watchMedia(moodMovie)"><i class="fas fa-play" aria-hidden="true"></i> Watch this pick</button></div>
-    </div>
-  </section>
-
-  <section class="search-results-page" *ngIf="query">
-    <header class="search-head">
-      <a class="search-back" routerLink="/search"><i class="fas fa-arrow-left" aria-hidden="true"></i> Discover</a><div class="search-title-copy"><span class="search-eyebrow">Search results</span><h1><em>{{ query }}</em><span class="search-period" aria-hidden="true">.</span></h1></div>
-      <form class="search-page-form" role="search" (ngSubmit)="submitSearch()">
-        <label for="archive-search">Find a film, series, or filmmaker</label>
-        <div class="search-page-field"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="archive-search" #archiveInput name="archiveSearch" type="search" [(ngModel)]="searchDraft" placeholder="A title, an actor, a director..." autocomplete="off"><button *ngIf="searchDraft" class="clear-search" type="button" (click)="searchDraft = ''; archiveInput.focus()" aria-label="Clear search"><i class="fas fa-times" aria-hidden="true"></i></button><button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button></div>
-      </form>
-    </header>
-    @if (!loading && activeFilter === 'all' && sortOrder === 'relevance' && results[0]; as first) {
-      <article class="first-match">
-        <img class="match-still" [src]="first.backdrop_path ? (first.backdrop_path | backdropUrl:'w780') : (first.poster_path | posterUrl:'w500')" alt="">
-        <div><small>First match &middot; {{ getMediaType(first) === 'tv' ? 'Series' : 'Film' }}</small>
-          <h2>{{ getTitle(first) }}</h2><p>{{ first.overview }}</p>
-          <div class="match-actions"><button (click)="watchMedia(first)"><i class="fas fa-play" aria-hidden="true"></i> Watch {{ getMediaType(first) === 'tv' ? 'series' : 'film' }}</button>
-          @if (getMediaType(first) === 'movie') { <a [routerLink]="['/movie',first.id]">Film dossier &#8599;</a> }</div>
-        </div>
-      </article>
+    <app-continue [limit]="3" style="display:block; margin-inline:var(--gutter)" />
+    @if (recentScreening; as recent) {
+      <aside class="return-screening">
+        <span>Recently opened</span>
+        <a [routerLink]="['/watch', recent.tmdb_id]"
+          [queryParams]="recent.media_type === 'tv' ? { type: 'tv', season: recent.season ?? 1, episode: recent.episode ?? 1 } : {}">
+          <i class="fas fa-play" aria-hidden="true"></i>{{ recent.title }}
+          <small *ngIf="recent.season !== null">S{{ recent.season }} E{{ recent.episode }}</small>
+        </a>
+        <a routerLink="/profile">History ↗</a>
+      </aside>
     }
-    <div class="results-toolbar" *ngIf="!loading">
-      <div class="explore-tags" role="group" aria-label="Filter search results">
-        <button *ngFor="let filter of searchFilters" [class.active]="activeFilter === filter.key" [attr.aria-pressed]="activeFilter === filter.key" (click)="filterResults(filter.key)">{{ filter.label }} <span class="filter-count">{{ filterCount(filter.key) }}</span></button>
+    @if (discoveryError) {
+      <section class="empty-state" role="alert"><h2>The live catalogue is unavailable</h2>
+        <p>Check your connection and try again.</p><button class="btn-primary" (click)="loadRecommendedContent()">Try again</button>
+      </section>
+    } @else if (discoveryLoading) {
+      <div class="shelf-loading" role="status" aria-label="Loading titles"><ng-container *ngTemplateOutlet="skeletons" /></div>
+    } @else {
+      <div class="cinema-rows">
+        @let rows = contentRows;
+        @for (row of rows; track row.title; let index = $index) {
+          <section appScrollCue appFilmRail #rail="filmRail" class="slider-row"
+            [class.landscape-row]="row.title === 'Trending this week'" [class.series-row]="row.type === 'tv'">
+            <div class="row-heading">
+              <h2>@if (row.title === 'Trending this week') { Trending <em>this week</em> } @else { {{ row.title }} }</h2>
+              @if (row.link) { <a class="see-all" [routerLink]="row.link" [queryParams]="row.sort ? { sort: row.sort } : {}">View all ↗</a> }
+              <button class="circle" (click)="rail.previous()" [disabled]="rail.atStart" [attr.aria-label]="'Previous ' + row.title"><i class="fas fa-arrow-left"></i></button>
+              <button class="circle" (click)="rail.next()" [disabled]="rail.atEnd" [attr.aria-label]="'Next ' + row.title"><i class="fas fa-arrow-right"></i></button>
+            </div>
+            <div class="slider-track" data-slider-track [attr.aria-label]="row.title" tabindex="0">
+              @for (movie of row.movies; track trackMedia(0, movie)) {
+                <article class="movie-card" data-slider-item><ng-container *ngTemplateOutlet="tile; context: { $implicit: movie, wide: row.title === 'Trending this week' }" /></article>
+              }
+            </div>
+          </section>
+          @if (index === 1 || rows.length === 1) {
+            <section appScrollCue class="feature-reel">
+              <div class="row-heading"><h2>Trending <em>film reel</em></h2><a class="see-all" routerLink="/movies">All films ↗</a></div>
+              <app-catalogue-reel [movies]="recommendedMovies.slice(0, 8)" (watch)="watchMedia($event)" />
+            </section>
+            <section appScrollCue class="mood-section" aria-label="Browse by mood">
+              <div class="mood-intro"><h2>By <em>mood</em></h2><div class="mood-switch" role="group" aria-label="Choose a viewing mood">
+                @for (mood of moodOptions; track mood.key) {
+                  <button [class.active]="activeMood === mood.key" [disabled]="!moodAvailable(mood.key)"
+                    [attr.aria-pressed]="activeMood === mood.key" (click)="setMood(mood.key)">{{ mood.label }}</button>
+                }
+              </div></div>
+              @if (moodFeature; as moodMovie) {
+                <div class="mood-feature" aria-live="polite">
+                  <img class="mood-backdrop" [src]="moodMovie.backdrop_path | backdropUrl: 'w780'" alt="" loading="lazy" />
+                  <div class="mood-feature-copy"><h3>{{ getTitle(moodMovie) }}</h3><button class="mood-watch" (click)="watchMedia(moodMovie)">Watch this pick ↗</button></div>
+                </div>
+              }
+            </section>
+          }
+        }
       </div>
-      <div class="results-summary"><div class="result-display-controls"><div class="result-view-switch" role="group" aria-label="Result layout"><button (click)="resultsView = 'posters'" [attr.aria-pressed]="resultsView === 'posters'" aria-label="Poster view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg></button><button (click)="resultsView = 'list'" [attr.aria-pressed]="resultsView === 'list'" aria-label="Detailed list view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h2M3 12h2M3 18h2"/></svg></button></div><label class="sort-control">Sort by <select [(ngModel)]="sortOrder" (ngModelChange)="sortResults()"><option value="relevance">Relevance</option><option value="rating">Top rated</option><option value="recent">Newest first</option></select></label></div><span class="result-total" aria-live="polite">{{ results.length }} {{ results.length === 1 ? 'result' : 'results' }}</span></div>
-    </div>
-    <div class="search-loading" *ngIf="loading" role="status"><span class="spinner"></span> Searching the film index...</div><div class="search-grid loading-grid" *ngIf="loading" aria-hidden="true"><div class="skeleton search-skeleton" *ngFor="let item of [1,2,3,4,5]"></div></div>
-    <div class="search-grid" [class.search-list]="resultsView === 'list'" *ngIf="results.length && !loading">
-      <article class="movie-card" appCinemaHover *ngFor="let movie of results; let resultIndex = index; trackBy: trackMedia" [style.--result-index]="resultIndex">
-        <button type="button" class="poster-container result-poster" (click)="watchMedia(movie)" [attr.aria-label]="'Watch ' + getTitle(movie)">
-          <img [src]="movie.poster_path | posterUrl:'w500'" alt="" loading="lazy">
-          <span class="card-format">{{ getMediaType(movie) === 'tv' ? 'Series' : 'Film' }}</span>
-          <span class="card-overlay"><span class="play-btn-small"><i class="fas fa-play" aria-hidden="true"></i></span></span>
-        </button>
-        <div class="card-info"><h2 class="card-title">
-          <a [routerLink]="[getMediaType(movie) === 'tv' ? '/watch' : '/movie',movie.id]" [queryParams]="getMediaType(movie) === 'tv' ? {type:'tv', season:1, episode:1} : {}">{{ getTitle(movie) }}</a>
-        </h2><div class="card-meta"><span>{{ getReleaseDate(movie) | date:'yyyy' }}</span><span><i class="fas fa-star" aria-hidden="true"></i> {{ movie.vote_average | number:'1.1-1' }}</span></div>
-          <p class="result-overview">{{ movie.overview }}</p>
-          <button class="result-watch" (click)="watchMedia(movie)">Watch {{ getMediaType(movie) === 'tv' ? 'series' : 'film' }} <span aria-hidden="true">&#8599;</span></button>
+    }
+  } @else {
+    <section class="search-results-page">
+      @if (query) {
+        <header class="search-head">
+          <div class="search-title-copy"><span class="search-eyebrow">Search results</span><h1>{{ query }}</h1></div>
+          <form class="search-page-form" role="search" (ngSubmit)="submitSearch()">
+            <label for="archive-search">Find a film, series, or filmmaker</label>
+            <div class="search-page-field">
+              <input id="archive-search" #archiveInput maxlength="200" name="archiveSearch" type="search" [(ngModel)]="searchDraft" autocomplete="off" />
+              @if (searchDraft) { <button type="button" class="clear-search" (click)="searchDraft = ''; archiveInput.focus()" aria-label="Clear search"><i class="fas fa-times"></i></button> }
+              <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+            </div>
+          </form>
+        </header>
+        @if (!loading && activeFilter === 'all' && sortOrder === 'relevance' && results[0]; as first) {
+          <article class="first-match">
+            <img class="match-still" [src]="first.backdrop_path ? (first.backdrop_path | backdropUrl: 'w780') : (first.poster_path | posterUrl: 'w500')" alt="" />
+            <div><small>First match</small><h2><app-film-title [film]="first" /></h2><p>{{ first.overview }}</p>
+              <div class="match-actions"><button (click)="watchMedia(first)">Watch now</button><a [routerLink]="[getMediaType(first) === 'tv' ? '/series' : '/movie', first.id]">Details ↗</a></div>
+            </div>
+          </article>
+        }
+        @if (!loading && allResults.length) {
+          <div class="results-toolbar">
+            <div class="explore-tags" role="group" aria-label="Filter search results">
+              @for (filter of searchFilters; track filter.key) {
+                <button [class.active]="activeFilter === filter.key" [attr.aria-pressed]="activeFilter === filter.key" (click)="filterResults(filter.key)">{{ filter.label }} <span class="filter-count">{{ filterCount(filter.key) }}</span></button>
+              }
+            </div>
+            <div class="results-summary">
+              <label class="sort-control">Sort by <select [(ngModel)]="sortOrder" (ngModelChange)="sortResults()"><option value="relevance">Relevance</option><option value="rating">Top rated</option><option value="recent">Newest first</option></select></label>
+              <div class="result-view-switch" role="group" aria-label="Result layout"><button (click)="resultsView = 'posters'" [attr.aria-pressed]="resultsView === 'posters'">Posters</button><button (click)="resultsView = 'list'" [attr.aria-pressed]="resultsView === 'list'">List</button></div>
+              <span class="result-total" aria-live="polite">{{ results.length }} results</span>
+            </div>
+          </div>
+        }
+      } @else {
+        <header class="browse-head">
+          <h1>{{ catalogue === 'movie' ? 'Films' : catalogue === 'tv' ? 'Series' : 'Anime' }}</h1>
+          <div class="filters">
+            <label>Genre <select [(ngModel)]="genre" (ngModelChange)="updateCatalogue()"><option [ngValue]="0">All genres</option>@for (entry of genres | keyvalue; track entry.key) { <option [ngValue]="entry.value">{{ entry.key }}</option> }</select></label>
+            <label>Year <select [(ngModel)]="year" (ngModelChange)="updateCatalogue()"><option [ngValue]="0">Any year</option>@for (value of years; track value) { <option [ngValue]="value">{{ value }}</option> }</select></label>
+            <label>Sort <select [(ngModel)]="ordering" (ngModelChange)="updateCatalogue()"><option value="popularity.desc">Popular</option><option value="vote_average.desc">Top rated</option><option [value]="catalogue === 'movie' ? 'primary_release_date.desc' : 'first_air_date.desc'">Newest</option></select></label>
+            <div class="layout" role="group" aria-label="Catalogue layout">
+              <button [attr.aria-pressed]="!reel && resultsView !== 'list'" (click)="reel = false; resultsView = 'posters'">Posters</button>
+              <button [attr.aria-pressed]="!reel && resultsView === 'list'" (click)="reel = false; resultsView = 'list'">{{ catalogue === 'movie' ? 'Film index' : 'Title index' }}</button>
+              <button [attr.aria-pressed]="reel" (click)="reel = true">Reel</button>
+            </div>
+          </div>
+        </header>
+      }
+      @if (loading) {
+        <div role="status" aria-label="Loading titles"><ng-container *ngTemplateOutlet="skeletons" /></div>
+      } @else if (results.length) {
+        @if (!query && reel) {
+          <app-catalogue-reel [movies]="results" [indexLabel]="catalogue === 'movie' ? 'Film index' : 'Title index'" (watch)="watchMedia($event)" />
+        } @else {
+          <div class="search-grid" [class.search-list]="resultsView === 'list'">
+            @for (movie of results; track trackMedia(0, movie)) {
+              <article class="movie-card"><ng-container *ngTemplateOutlet="tile; context: { $implicit: movie }" /></article>
+            }
+          </div>
+        }
+        @if (!query && page < pages) {
+          <div class="more">
+            @if (moreError) { <p role="alert">Could not load more titles.</p> }
+            <button class="btn-secondary" [disabled]="loadingMore" (click)="browse(page + 1)">{{ loadingMore ? 'Loading…' : moreError ? 'Try again' : 'Load more' }}</button>
+          </div>
+        }
+      } @else {
+        <div class="empty-results"><h2>{{ searchError ? 'Catalogue unavailable' : 'No matching titles' }}</h2>
+          @if (searchError) { <button class="btn-primary" (click)="query ? search() : browse()">Try again</button> }
+          @else { <p>Try a different title or filter.</p> }
         </div>
-      </article>
-    </div>
-    <div *ngIf="results.length === 0 && !loading" class="empty-results">
-      <h3>{{ searchError ? 'Search is unavailable.' : 'No matching titles.' }}</h3><p>{{ searchError ? 'Check your connection and try again.' : 'Try a different title or choose another filter.' }}</p>
-      <button *ngIf="searchError" class="btn-primary" (click)="search()">Try again</button>
-      <a *ngIf="!searchError" class="browse-btn" routerLink="/search">Back to discovery <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-    </div>
-  </section>
-  <div class="save-feedback" *ngIf="feedback" role="status"><i class="fas fa-check" aria-hidden="true"></i>{{ feedback }}</div>
+      }
+    </section>
+  }
+  @if (feedback) { <div class="save-feedback" role="status">{{ feedback }}</div> }
 </section>
+<ng-template #tile let-movie let-wide="wide">
+  <a class="poster-container result-poster" [routerLink]="[getMediaType(movie) === 'tv' ? '/series' : '/movie', movie.id]" [attr.aria-label]="getTitle(movie)">
+    <img [src]="wide && movie.backdrop_path ? (movie.backdrop_path | backdropUrl: 'w780') : (movie.poster_path | posterUrl: 'w500')" alt="" loading="lazy" decoding="async" />
+    <span class="card-format">{{ getMediaType(movie) === 'tv' ? 'Series' : 'Film' }}</span>
+  </a>
+  <div class="card-info">
+    <h3 class="card-title"><a [routerLink]="[getMediaType(movie) === 'tv' ? '/series' : '/movie', movie.id]">{{ getTitle(movie) }}</a></h3>
+    <div class="card-meta"><span>{{ getReleaseDate(movie) | date: 'yyyy' }}</span><span><i class="fas fa-star" aria-hidden="true"></i> {{ movie.vote_average | number: '1.1-1' }}</span></div>
+    <p class="result-overview">{{ movie.overview }}</p>
+    <button class="result-watch" (click)="watchMedia(movie)">Watch ↗</button>
+  </div>
+</ng-template>
+<ng-template #skeletons>
+  <div class="search-grid loading-grid" aria-hidden="true">
+    @for (item of [1, 2, 3, 4, 5]; track item) { <div class="skeleton search-skeleton"></div> }
+  </div>
+</ng-template>

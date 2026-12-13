@@ -1,32 +1,93 @@
 <div class="auth-page">
   <section class="auth-panel">
-    <a class="auth-brand" routerLink="/" aria-label="Back to Cinetex"><img src="assets/favicon.svg" width="38" height="38" alt=""><b>Cinetex</b></a>
+    <a class="auth-brand" routerLink="/" aria-label="Back to Cinetex"
+      ><img src="assets/favicon.svg" width="38" height="38" alt="" />Cinetex</a
+    >
     <div class="auth-form-wrap">
-      <span class="auth-kicker">Personal film index</span>
       <h1>{{ mode === 'signin' ? 'Welcome back' : 'Create an account' }}</h1>
-      <p class="auth-intro">{{ mode === 'signin' ? 'Sign in for your viewing history and personalized film recommendations.' : 'Create an account to make every recommendation feel more like you.' }}</p>
+      <p class="auth-intro">
+        {{
+          mode === 'signin'
+            ? 'Sign in for your viewing history and personalized film recommendations.'
+            : 'Save your viewing history and get recommendations based on what you watch.'
+        }}
+      </p>
 
       <div class="auth-tabs" role="group" aria-label="Account action">
-        <button type="button" [attr.aria-pressed]="mode === 'signin'" [class.active]="mode === 'signin'" (click)="setMode('signin')">Sign in</button>
-        <button type="button" [attr.aria-pressed]="mode === 'signup'" [class.active]="mode === 'signup'" (click)="setMode('signup')">Create account</button>
+        <button
+          type="button"
+          [attr.aria-pressed]="mode === 'signin'"
+          [class.active]="mode === 'signin'"
+          (click)="setMode('signin')"
+        >
+          Sign in
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="mode === 'signup'"
+          [class.active]="mode === 'signup'"
+          (click)="setMode('signup')"
+        >
+          Create account
+        </button>
       </div>
 
       <form (ngSubmit)="submit()" class="auth-form">
-        <label *ngIf="mode === 'signup'">Name<input name="displayName" [(ngModel)]="displayName" autocomplete="name" placeholder="Your display name" required></label>
-        <label>Email<input name="email" [(ngModel)]="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-        <label>Password<input name="password" [(ngModel)]="password" type="password" [attr.autocomplete]="mode === 'signin' ? 'current-password' : 'new-password'" placeholder="At least 6 characters" minlength="6" required></label>
-        <label *ngIf="mode === 'signup'">Confirm password<input name="confirmPassword" [(ngModel)]="confirmPassword" type="password" autocomplete="new-password" placeholder="One more time" required></label>
+        <label *ngIf="mode === 'signup'"
+          >Name<input
+            name="displayName"
+            [(ngModel)]="displayName"
+            autocomplete="name"
+            placeholder="Your display name"
+            required
+        /></label>
+        <label
+          >Email<input
+            name="email"
+            [(ngModel)]="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            required
+        /></label>
+        <label
+          >Password<input
+            name="password"
+            [(ngModel)]="password"
+            type="password"
+            [attr.autocomplete]="mode === 'signin' ? 'current-password' : 'new-password'"
+            [placeholder]="mode === 'signup' ? 'At least 6 characters' : 'Your password'"
+            minlength="6"
+            required
+        /></label>
+        <label *ngIf="mode === 'signup'"
+          >Confirm password<input
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            placeholder="One more time"
+            required
+        /></label>
         <p *ngIf="errorMessage" class="auth-message error" role="alert">{{ errorMessage }}</p>
         <p *ngIf="noticeMessage" class="auth-message notice" role="status">{{ noticeMessage }}</p>
-        <button class="auth-submit" type="submit" [disabled]="isSubmitting"><span *ngIf="!isSubmitting">{{ mode === 'signin' ? 'Sign in' : 'Create my account' }}</span><span *ngIf="isSubmitting">Working…</span><i class="fas fa-arrow-right"></i></button>
+        <button class="auth-submit" type="submit" [disabled]="isSubmitting">
+          <span *ngIf="!isSubmitting">{{ mode === 'signin' ? 'Sign in' : 'Create my account' }}</span
+          ><span *ngIf="isSubmitting">Working…</span><i class="fas fa-arrow-right"></i>
+        </button>
       </form>
     </div>
-    <p class="auth-footnote">Your viewing preferences stay private and shape only your experience.</p>
+    <p class="auth-footnote">
+      <a routerLink="/"><i class="fas fa-arrow-left"></i> Continue as a guest</a>
+    </p>
   </section>
 
   <aside class="poster-panel" aria-label="Featured film">
-    <img class="auth-still" src="assets/programme/335984.jpg" alt="">
+    <img class="auth-still" src="assets/programme/129.jpg" alt="" />
     <div class="poster-panel-overlay"></div>
-    <div class="poster-panel-copy"><span>Featured film</span><strong>Blade Runner 2049</strong><small>Denis Villeneuve &middot; 2017</small></div>
+    <div class="poster-panel-copy">
+      <strong>Spirited <em>Away</em></strong
+      ><small>Hayao Miyazaki &middot; 2001</small>
+    </div>
   </aside>
 </div>

@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ListManagerComponent } from './list-manager.component';
@@ -8,6 +9,7 @@ describe('ListManagerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideRouter([])],
       imports: [ListManagerComponent]
     })
     .compileComponents();

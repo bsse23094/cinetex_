@@ -1,43 +1,45 @@
 <div class="favorites-page">
-  <div class="page-header">
-    <div class="header-content">
-      <div class="header-icon">
-        <i class="fas fa-heart"></i>
-      </div>
-      <div class="header-text">
-        <span class="page-eyebrow">Your collection</span>
-        <h1 class="page-title">Your favorites</h1>
-        <p class="page-subtitle">
-          <span class="count">{{ favoriteMovies.length }}</span>
-          {{ favoriteMovies.length === 1 ? 'movie' : 'movies' }} you love
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <label class="collection-filter" *ngIf="favoriteMovies.length">Find in favorites
-    <input #filter type="search" (input)="favoriteQuery = filter.value" placeholder="Filter by title">
+  <app-library-heading />
+  <h2 class="collections-heading">
+    Favorites <small>{{ favoriteMovies.length }}</small>
+  </h2>
+  <label class="collection-filter" *ngIf="favoriteMovies.length"
+    >Find in favorites
+    <input #filter type="search" (input)="favoriteQuery = filter.value" placeholder="Filter by title" />
   </label>
-  <p class="filter-empty" *ngIf="favoriteMovies.length && !visibleFavorites.length" role="status">No favorites match &ldquo;{{ favoriteQuery }}&rdquo;.</p>
+  <p class="filter-empty" *ngIf="favoriteMovies.length && !visibleFavorites.length" role="status">
+    No favorites match &ldquo;{{ favoriteQuery }}&rdquo;.
+  </p>
   <div class="favorites-grid" *ngIf="favoriteMovies.length; else noFavs">
-    <article class="favorite-card" *ngFor="let movie of visibleFavorites" (click)="playMovie(movie)" (keydown.enter)="playMovie(movie)" (keydown.space)="$event.preventDefault(); playMovie(movie)" role="button" tabindex="0" [attr.aria-label]="'Watch ' + movie.title">
-      <div class="card-poster">
-        <img [src]="movie.poster_path | posterUrl" [alt]="movie.title">
-        <div class="card-gradient"></div>
-        <div class="card-overlay">
-          <span class="play-button" aria-hidden="true">
-            <i class="fas fa-play"></i>
-          </span>
+    <article class="favorite-card" *ngFor="let movie of visibleFavorites">
+      <button type="button" (click)="playMovie(movie)" [attr.aria-label]="'Watch ' + movie.title">
+        <div class="card-poster">
+          <img [src]="movie.poster_path | posterUrl: 'w342'" loading="lazy" [alt]="movie.title" />
+          <div class="card-gradient"></div>
+          <div class="card-overlay">
+            <span class="play-button" aria-hidden="true">
+              <i class="fas fa-play"></i>
+            </span>
+          </div>
+          <div class="card-rating">
+            <i class="fas fa-star"></i>
+            <span>{{ movie.vote_average | number: '1.1-1' }}</span>
+          </div>
         </div>
-        <div class="card-rating">
-          <i class="fas fa-star"></i>
-          <span>{{ movie.vote_average | number:'1.1-1' }}</span>
-        </div>
-      </div>
+      </button>
       <div class="card-content">
-        <h3 class="card-title">{{ movie.title }}</h3>
+        <h3 class="card-title">
+          <a [routerLink]="[movie.media_type === 'tv' ? '/series' : '/movie', movie.id]">{{ movie.title }}</a>
+        </h3>
         <div class="card-meta">
-          <span class="year">{{ movie.release_date | date:'yyyy' }}</span>
+          <span class="year">{{ movie.release_date | date: 'yyyy' }}</span>
+          <button
+            class="remove"
+            [attr.aria-label]="'Remove ' + movie.title + ' from favorites'"
+            (click)="remove(movie)"
+          >
+            <i class="fas fa-heart"></i>
+          </button>
         </div>
       </div>
     </article>

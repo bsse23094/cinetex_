@@ -1,6 +1,13 @@
 name = "cinetex-chatbot"
 main = "worker.js"
-compatibility_date = "2024-01-01"
+compatibility_date = "2025-09-01"
 
-[vars]
-# Environment variables can be added here if needed
+[[ratelimits]]
+name = "CHAT_LIMIT"
+namespace_id = "1001"
+simple = { limit = 12, period = 60 }
+
+[[ratelimits]]
+name = "CATALOGUE_LIMIT"
+namespace_id = "1002"
+simple = { limit = 180, period = 60 }

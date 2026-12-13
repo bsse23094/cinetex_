@@ -10,5 +10,10 @@ import { RouterModule } from '@angular/router';
   imports: [CommonModule, RouterModule]
 })
 export class FooterComponent {
+  backToTop(): void {
+    document.getElementById('main-content')?.focus();
+    window.scrollTo(0, 0);
+  }
+
   currentYear = new Date().getFullYear();
 }

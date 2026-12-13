@@ -1,24 +1,24 @@
 .rating {
   display: flex;
-  gap: 2px;
+  align-items: center;
 }
-
-.rating button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--outline);
-  font-size: 25px;
-  transition: color .2s;
-  padding: 0;
+button {
+  width: 36px;
+  height: 44px;
+  font-size: 16px;
+  color: var(--on-surface-muted);
+  transition: transform 0.22s var(--ease-out);
 }
-
-.rating button.filled {
+button:enabled:hover {
+  transform: translateY(-3px);
+}
+button.filled {
   color: var(--accent);
 }
-
-.rating button:disabled {
+button:disabled {
   opacity: 1;
   cursor: default;
+}
+i {
+  color: inherit;
 }

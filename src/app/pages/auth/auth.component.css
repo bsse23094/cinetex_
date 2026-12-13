@@ -1,276 +1,123 @@
-:host {
-  display: block;
-}
-
 .auth-page {
   min-height: 100svh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(455px, 43%) 1fr;
 }
-
 .auth-panel {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 45px clamp(30px,6vw,100px);
-  background: var(--surface-base);
+  padding: clamp(28px, 4vw, 64px) var(--gutter);
+  gap: 40px;
 }
-
-.auth-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 24px;
-  letter-spacing: -.05em;
-}
-
-.auth-brand span {
-  border: 1px solid var(--accent);
-  border-radius: 50% 50% 3px 3px;
-  width: 28px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  font: 24px var(--font-display);
-  color: var(--accent);
-}
-
-.auth-brand b {
-  font-weight: 600;
-}
-
 .auth-form-wrap {
-  width: 100%;
-  max-width: 430px;
-  margin: 65px auto;
+  width: min(100%, 460px);
+  margin: auto;
 }
-
-.auth-kicker {
-  font: 10px var(--font-mono);
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: .15em;
+h1 {
+  font: 400 clamp(50px, 5.6vw, 96px)/1 var(--font-display);
+  letter-spacing: -0.03em;
+  margin: 12px 0 18px;
 }
-
-.auth-form-wrap h1 {
-  font: 500 clamp(48px,5vw,70px)/1 var(--font-display);
-  letter-spacing: -.035em;
-  margin: 20px 0;
-}
-
-.auth-intro {
-  font-size: 13px;
+.auth-intro,
+.auth-footnote {
+  font-size: 14px;
   color: var(--on-surface-muted);
-  line-height: 1.8;
 }
-
 .auth-tabs {
   display: flex;
-  gap: 25px;
-  margin-top: 30px;
+  gap: 26px;
   border-bottom: 1px solid var(--outline-variant);
+  margin: 22px 0 24px;
 }
-
 .auth-tabs button {
-  min-height: 48px;
-  font-size: 12px;
-  padding: 0;
-  color: var(--on-surface-muted);
+  min-height: 50px;
+  font-size: 14px;
+  font-weight: 700;
   border-bottom: 2px solid transparent;
 }
-
-.auth-tabs button.active {
-  color: var(--on-surface);
+.auth-tabs .active,
+.auth-footnote a:hover {
+  color: var(--accent);
   border-color: var(--accent);
 }
-
-.auth-form {
+.auth-form,
+label {
   display: grid;
   gap: 18px;
-  margin-top: 26px;
 }
-
-.auth-form label {
-  display: grid;
-  gap: 9px;
-  font-size: 11px;
-  color: var(--on-surface-variant);
-}
-
-.auth-form input {
-  width: 100%;
-  min-height: 48px;
+label {
+  gap: 8px;
   font-size: 13px;
+  font-weight: 650;
 }
-
+input {
+  font-weight: 500;
+  font-size: 16px;
+  min-width: 0;
+  width: 100%;
+}
 .auth-submit {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 50px;
-  padding: 14px 20px;
-  margin-top: 8px;
+  min-height: 52px;
   background: var(--on-surface);
   color: var(--surface-base);
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
+  font-weight: 800;
+  border-radius: 1px;
+  padding: 0 22px;
 }
-
 .auth-submit:hover {
   background: var(--accent-hover);
 }
-
+.auth-footnote i {
+  margin-right: 8px;
+}
 .auth-message {
-  font-size: 12px;
-  padding: 14px;
-  border: 1px solid var(--outline);
-  border-radius: 4px;
+  font-size: 14px;
+  color: var(--accent-hover);
 }
-
-.error {
-  color: #e3a39a;
-}
-
-.notice {
-  color: var(--accent);
-}
-
-.auth-footnote {
-  max-width: 380px;
-  color: var(--on-surface-muted);
-  font-size: 10px;
-}
-
 .poster-panel {
   position: relative;
-  overflow: hidden;
-  min-height: 100%;
-  background: var(--surface-1);
+  isolation: isolate;
+  color: white;
+  display: flex;
+  align-items: end;
+  padding: 5vw;
 }
-
-.poster-grid {
-  position: absolute;
-  inset: -6%;
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 16px;
-  transform: rotate(-8deg) scale(1.05);
-}
-
-.poster-grid img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: saturate(.55);
-}
-
+.auth-still,
 .poster-panel-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg,#090a09f5,#090a0930);
+  z-index: -1;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 55% center;
 }
-
-.poster-panel-copy {
-  position: absolute;
-  left: 50px;
-  right: 50px;
-  bottom: 65px;
+.poster-panel-overlay {
+  background: linear-gradient(0deg, #16130ff0, transparent 45%);
 }
-
-.poster-panel-copy span,.poster-panel-copy small {
-  display: block;
-  font: 10px var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  color: var(--accent);
-}
-
 .poster-panel-copy strong {
   display: block;
-  font: 500 clamp(50px,6vw,90px)/.95 var(--font-display);
-  letter-spacing: -.035em;
-  margin: 20px 0;
+  font: 400 5vw/1 var(--font-display);
+  letter-spacing: -0.05em;
+  margin: 12px 0;
 }
-
-.poster-panel-copy small {
-  color: var(--on-surface-variant);
-  font-size: 9px;
-}
-
-.poster-panel-index {
-  position: absolute;
-  top: 40px;
-  right: 40px;
-  font: 10px var(--font-mono);
-  color: var(--on-surface);
-}
-
-@media(max-width:850px) {
+@media (max-width: 800px) {
   .auth-page {
-    grid-template-columns: 1fr;
+    display: block;
+  }
+  .auth-panel {
+    min-height: 100svh;
+    padding: 28px 7vw;
   }
   .poster-panel {
     display: none;
   }
-  .auth-panel {
-    min-height: 100svh;
-    padding: 30px var(--gutter);
-  }
-  .auth-form-wrap {
-    margin: 45px auto;
+  .auth-brand {
+    font-size: 26px;
   }
 }
-
-.auth-brand {
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -.08em;
-}
-
-.auth-brand span {
-  border: 0;
-  font-family: var(--font-editorial);
-}
-
-.auth-brand b {
-  font-weight: 800;
-}
-
-.auth-form-wrap h1 {
-  font-weight: 600;
-  letter-spacing: -.065em;
-}
-
-.auth-submit {
-  background: var(--accent);
-  border-radius: 1px;
-}
-
-.poster-panel-copy strong {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(70px,9vw,140px);
-}
-
-.poster-panel-copy span {
-  color: var(--accent);
-}
-
-.poster-grid {
-  animation: poster-drift 28s ease-in-out infinite alternate;
-}
-
-@keyframes poster-drift {
-  to {
-    transform: rotate(-4deg) scale(1.1) translateY(-2%);
-  }
-}
-
-.auth-still {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
-.poster-panel-copy strong {font-size:clamp(64px,6vw,96px);}
-
-.auth-form-wrap h1 {font:800 clamp(56px,6vw,96px)/.95 var(--font-poster);letter-spacing:-.035em;text-transform:uppercase;}
-.auth-brand b {font:800 38px/.9 var(--font-poster);text-transform:uppercase;letter-spacing:-.04em;}
-.poster-panel-copy strong {font-family:var(--font-script);letter-spacing:-.065em;}

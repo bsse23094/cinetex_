@@ -1,1 +1,42 @@
-<img [src]="movie.poster_path | posterUrl" alt="{{ movie.title }} poster">
+<div class="modal-overlay" (click)="closed.emit()">
+  <form
+    class="modal-content"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="list-title"
+    [appFocusTrap]="true"
+    (keydown.escape)="closed.emit()"
+    (click)="$event.stopPropagation()"
+    (ngSubmit)="save()"
+  >
+    <div class="modal-header">
+      <h3 id="list-title">Add to collection</h3>
+      <button class="close-btn" type="button" aria-label="Close dialog" (click)="closed.emit()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <p>{{ movie.title || movie.name }}</p>
+    @for (list of lists; track $index) {
+      <button
+        class="list-option"
+        type="button"
+        [disabled]="list.movies.includes(key)"
+        (click)="toggle(list.id)"
+        [attr.aria-pressed]="selected.has(list.id) || list.movies.includes(key)"
+      >
+        <i
+          class="fas"
+          [class.fa-check-circle]="selected.has(list.id) || list.movies.includes(key)"
+          [class.fa-circle]="!selected.has(list.id) && !list.movies.includes(key)"
+        ></i>
+        {{ list.title }} <small>{{ list.movies.includes(key) ? 'Saved' : list.movies.length }}</small>
+      </button>
+    }
+    <label for="new-list">New collection</label>
+    <input id="new-list" name="title" [(ngModel)]="title" maxlength="80" placeholder="Collection name" />
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" (click)="closed.emit()">Cancel</button>
+      <button class="btn-add" [disabled]="!selected.size && !title.trim()">Save</button>
+    </div>
+  </form>
+</div>

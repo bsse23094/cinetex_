@@ -1,3 +1,22 @@
-:host {
+.favorite-card > button {
+  width: 100%;
   display: block;
+}
+.favorite-card button:focus-visible .card-overlay {
+  opacity: 1;
+}
+.card-meta {
+  align-items: center;
+  font-size: 13px;
+  margin-top: 0;
+}
+.remove {
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+  font-size: 17px;
+  margin-right: -10px;
+}
+.card-title {
+  font-size: 16px;
 }

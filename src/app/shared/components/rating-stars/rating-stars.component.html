@@ -1,3 +1,17 @@
 <div class="rating" role="group" aria-label="Your rating">
-  <button type="button" *ngFor="let star of [1,2,3,4,5]" (click)="setRating(star)" (mouseenter)="setHover(star)" (mouseleave)="setHover(null)" (focus)="setHover(star)" (blur)="setHover(null)" [class.filled]="getDisplayRating(star)" [disabled]="readonly" [attr.aria-pressed]="star === currentRating" [attr.aria-label]="star + (star === 1 ? ' star' : ' stars')">&#9733;</button>
+  <button
+    type="button"
+    *ngFor="let star of [1, 2, 3, 4, 5]"
+    (click)="setRating(star)"
+    (mouseenter)="setHover(star)"
+    (mouseleave)="setHover(null)"
+    (focus)="setHover(star)"
+    (blur)="setHover(null)"
+    [class.filled]="getDisplayRating(star)"
+    [disabled]="readonly"
+    [attr.aria-pressed]="star === currentRating"
+    [attr.aria-label]="star + (star === 1 ? ' star' : ' stars')"
+  >
+    <i [class]="getDisplayRating(star) ? 'fas fa-star' : 'far fa-star'" aria-hidden="true"></i>
+  </button>
 </div>

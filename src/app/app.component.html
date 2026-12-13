@@ -1,41 +1,118 @@
-<div class="app-container" [class.auth-shell]="isAuthRoute">
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <button *ngIf="mobileMenuOpen" type="button" class="nav-backdrop" tabindex="-1" aria-label="Close navigation" (click)="closeMobileMenu()"></button>
-  <header class="app-header" [class.scrolled]="isScrolled" [class.menu-open]="mobileMenuOpen" *ngIf="!isAuthRoute">
+<div class="app-container" [class.darkroom]="isPlayerRoute" [class.auth-shell]="isAuthRoute">
+  <a
+    class="skip-link"
+    href="#main-content"
+    (click)="$event.preventDefault(); main.focus(); main.scrollIntoView()"
+    >Skip to content</a
+  >
+  <button
+    *ngIf="mobileMenuOpen"
+    type="button"
+    class="nav-backdrop"
+    tabindex="-1"
+    aria-label="Close navigation"
+    (click)="closeMobileMenu()"
+  ></button>
+  <header
+    class="app-header"
+    [class.scrolled]="isScrolled"
+    [class.menu-open]="mobileMenuOpen"
+    *ngIf="!isAuthRoute"
+  >
     <a class="logo" routerLink="/" aria-label="Cinetex home" (click)="closeMobileMenu()">
-      <span class="reel-mark" aria-hidden="true"><i></i></span><span class="logo-text">Cinetex</span>
+      <img src="assets/favicon.svg" alt="" width="38" height="34" /><span>Cinetex</span>
     </a>
-    <nav [appFocusTrap]="mobileMenuOpen" id="mobile-primary-navigation" class="nav-links" [class.mobile-open]="mobileMenuOpen" aria-label="Primary navigation" data-lenis-prevent>
-      <div class="mobile-menu-heading"><em>Index</em><button type="button" aria-label="Close menu" (click)="closeMobileMenu()">&#215;</button></div>
+    <nav
+      [appFocusTrap]="mobileMenuOpen"
+      id="mobile-primary-navigation"
+      class="nav-links"
+      [class.mobile-open]="mobileMenuOpen"
+      aria-label="Primary navigation"
+    >
+      <div class="mobile-menu-heading">
+        <span>Menu</span
+        ><button type="button" aria-label="Close menu" (click)="closeMobileMenu()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
       @for (link of sections; track link.path) {
-        <a class="nav-link" [routerLink]="link.path" routerLinkActive #current="routerLinkActive" [routerLinkActiveOptions]="{exact:link.path === '/'}"
-           [class.active]="link.path === '/' ? isDiscoveryRoute : current.isActive"
-           [attr.aria-current]="(link.path === '/' ? isDiscoveryRoute : current.isActive) ? 'page' : null" (click)="closeMobileMenu()">
-          <span class="nav-glyph fas" [ngClass]="link.icon" aria-hidden="true"></span><span>{{ link.name }}</span><i aria-hidden="true">&#8599;</i>
+        <a
+          class="nav-link"
+          [routerLink]="link.path"
+          [class.active]="active(link.path)"
+          [attr.aria-current]="active(link.path) ? 'page' : null"
+          (click)="closeMobileMenu()"
+        >
+          {{ link.name }}
         </a>
       }
-      <button *ngIf="!isPlayerRoute" #conciergeTrigger class="concierge-link" aria-controls="film-concierge" [attr.aria-expanded]="conciergeOpen" (click)="openConcierge()"><span aria-hidden="true">&#10035;</span> Concierge</button>
-      <a class="mobile-account-link" [routerLink]="authUser ? '/profile' : '/auth'" (click)="closeMobileMenu()">{{ authUser ? profileName : 'Sign in' }} <span aria-hidden="true">&#8594;</span></a>
+      <a class="mobile-account-link" routerLink="/favorites" (click)="closeMobileMenu()">Favorites</a
+      ><a class="mobile-account-link" routerLink="/rated" (click)="closeMobileMenu()">Ratings</a>
+      <a
+        class="mobile-account-link"
+        [routerLink]="authUser ? '/profile' : '/auth'"
+        (click)="closeMobileMenu()"
+        >{{ authUser ? profileName : 'Sign in' }} <span aria-hidden="true">&#8594;</span></a
+      >
     </nav>
     <div class="header-right">
-      <button type="button" class="search-launch" aria-haspopup="dialog" aria-label="Open film finder" (click)="openFinder()">
-        <i class="fas fa-search" aria-hidden="true"></i><span>Search</span><kbd aria-hidden="true">/</kbd>
+      <button
+        type="button"
+        class="search-launch"
+        aria-haspopup="dialog"
+        aria-label="Open film finder"
+        (click)="openFinder()"
+      >
+        <i class="fas fa-search" aria-hidden="true"></i><span>Search</span><kbd>/</kbd>
       </button>
-      <a class="account-ticket" [routerLink]="authUser ? '/profile' : '/auth'" [attr.aria-label]="authUser ? 'Open ' + profileName + ' profile' : 'Sign in'">
-        <span>{{ authUser ? profileName : 'Sign in' }}</span><i aria-hidden="true">&#8599;</i>
+      <button
+        *ngIf="!isPlayerRoute"
+        #conciergeTrigger
+        class="concierge-link"
+        aria-label="AI Concierge"
+        aria-controls="film-concierge"
+        [attr.aria-expanded]="conciergeOpen"
+        (click)="openConcierge()"
+      >
+        <i class="fas fa-audio-lines" aria-hidden="true"></i><span>Concierge</span>
+      </button>
+      <a
+        class="account-ticket"
+        [routerLink]="authUser ? '/profile' : '/auth'"
+        [attr.aria-label]="authUser ? 'Open ' + profileName + ' profile' : 'Sign in'"
+      >
+        <i class="far fa-user" aria-hidden="true"></i><span>{{ authUser ? profileName : 'Sign in' }}</span>
       </a>
-      <button type="button" #mobileMenuTrigger class="mobile-menu-toggle" (click)="toggleMobileMenu()" aria-controls="mobile-primary-navigation" [attr.aria-expanded]="mobileMenuOpen" [attr.aria-label]="mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'">
-        Menu <i aria-hidden="true"></i>
+      <button
+        type="button"
+        class="mobile-menu-toggle"
+        (click)="toggleMobileMenu()"
+        aria-controls="mobile-primary-navigation"
+        [attr.aria-expanded]="mobileMenuOpen"
+        [attr.aria-label]="mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'"
+      >
+        <span aria-hidden="true"></span>
       </button>
     </div>
   </header>
-  <app-film-finder *ngIf="!isAuthRoute"></app-film-finder>
-  <main [attr.inert]="mobileMenuOpen ? '' : null" id="main-content" class="main-content" #mainContent>
+  @defer (when finderOpen) {
+    @if (finderOpen && !isAuthRoute) {
+      <app-film-finder [initialQuery]="headerQuery" (dismiss)="finderOpen = false" />
+    }
+  } @error {
+    <a class="search-recovery" routerLink="/movies">Open film catalogue</a>
+  }
+  <main [attr.inert]="mobileMenuOpen ? '' : null" #main tabindex="-1" id="main-content" class="main-content">
     <router-outlet></router-outlet>
   </main>
 
   <app-footer [attr.inert]="mobileMenuOpen ? '' : null" *ngIf="!isAuthRoute"></app-footer>
   @defer (when conciergeOpen) {
-    <app-chatbot [open]="conciergeOpen" (closed)="closeConcierge()" [hidden]="mobileMenuOpen" *ngIf="!isAuthRoute && !isPlayerRoute"></app-chatbot>
+    <app-chatbot
+      [open]="conciergeOpen"
+      (closed)="closeConcierge()"
+      [hidden]="mobileMenuOpen"
+      *ngIf="!isAuthRoute && !isPlayerRoute"
+    ></app-chatbot>
   }
 </div>

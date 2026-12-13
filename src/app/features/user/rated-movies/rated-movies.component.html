@@ -1,47 +1,52 @@
 <div class="rated-page">
-  <div class="page-header">
-    <div class="header-content">
-      <div class="header-icon">
-        <i class="fas fa-star"></i>
-      </div>
-      <div class="header-text">
-        <span class="page-eyebrow">Your collection</span>
-        <h1 class="page-title">Your ratings</h1>
-        <p class="page-subtitle">
-          <span class="count">{{ ratedMovies.length }}</span>
-          {{ ratedMovies.length === 1 ? 'rating' : 'ratings' }} in your collection
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <label class="collection-filter" *ngIf="ratedMovies.length">Your score
-    <select #score (change)="minimumRating = +score.value"><option value="1">All ratings</option><option value="4">4 stars and above</option><option value="5">5 stars only</option></select>
+  <app-library-heading />
+  <h2 class="collections-heading">
+    Ratings <small>{{ ratedMovies.length }}</small>
+  </h2>
+  <label class="collection-filter" *ngIf="ratedMovies.length"
+    >Your score
+    <select #score (change)="minimumRating = +score.value">
+      <option value="1">All ratings</option>
+      <option value="4">4 stars and above</option>
+      <option value="5">5 stars only</option>
+    </select>
   </label>
-  <p *ngIf="ratedMovies.length && !visibleRatings.length" class="filter-empty" role="status">No titles with this score yet.</p>
+  <p *ngIf="ratedMovies.length && !visibleRatings.length" class="filter-empty" role="status">
+    No titles with this score yet.
+  </p>
   <div class="rated-grid" *ngIf="ratedMovies.length; else noRated">
     <div class="rated-card" *ngFor="let item of visibleRatings">
-      <a class="card-poster" [routerLink]="['/watch',item.movie.id]" [queryParams]="{type: item.movie.media_type || 'movie'}" [attr.aria-label]="'Watch ' + item.movie.title">
-        <img [src]="item.movie.poster_path | posterUrl" [alt]="item.movie.title">
-        <div class="card-gradient"></div>
-        <div class="your-rating-badge">
-          <div class="rating-stars">
-            <i class="fas fa-star" *ngFor="let star of [1,2,3,4,5]"
-               [class.filled]="star <= item.rating"></i>
-          </div>
-          <span class="rating-number">{{ item.rating }}/5</span>
-        </div>
+      <a
+        class="card-poster"
+        [routerLink]="['/watch', item.movie.id]"
+        [queryParams]="{ type: item.movie.media_type || 'movie' }"
+        [attr.aria-label]="'Watch ' + item.movie.title"
+      >
+        <img [src]="item.movie.poster_path | posterUrl" [alt]="item.movie.title" />
       </a>
       <div class="card-content">
-        <h3 class="card-title">{{ item.movie.title }}</h3>
+        <h3 class="card-title">
+          <a [routerLink]="[item.movie.media_type === 'tv' ? '/series' : '/movie', item.movie.id]">{{
+            item.movie.title
+          }}</a>
+        </h3>
         <div class="card-meta">
-          <span class="year">{{ item.movie.release_date | date:'yyyy' }}</span>
+          <span class="year">{{ item.movie.release_date | date: 'yyyy' }}</span>
           <span class="dot">•</span>
           <span class="tmdb-rating">
             <i class="fas fa-star"></i>
-            {{ item.movie.vote_average | number:'1.1-1' }}
+            {{ item.movie.vote_average | number: '1.1-1' }}
           </span>
         </div>
+      </div>
+      <div class="rating-editor">
+        <app-rating-stars
+          [currentRating]="item.rating"
+          (ratingChange)="rate(item.movie, $event)"
+        ></app-rating-stars>
+        <button (click)="rate(item.movie, 0)" [attr.aria-label]="'Clear rating for ' + item.movie.title">
+          Clear
+        </button>
       </div>
     </div>
   </div>

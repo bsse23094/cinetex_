@@ -3,7 +3,7 @@
 }
 
 .profile-container {
-  width: min(760px,calc(100% - var(--gutter) * 2));
+  width: min(760px, calc(100% - var(--gutter) * 2));
   margin: auto;
   min-height: 65vh;
   padding: 70px 0;
@@ -11,7 +11,7 @@
 
 .profile-kicker {
   font: 10px var(--font-mono);
-  letter-spacing: .15em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--accent);
   margin-bottom: 24px;
@@ -37,9 +37,10 @@
   font: 36px var(--font-display);
 }
 
-.profile-header h1,.profile-empty h1 {
-  font: 500 clamp(40px,5vw,65px)/1.1 var(--font-display);
-  letter-spacing: -.035em;
+.profile-header h1,
+.profile-empty h1 {
+  font: 800 clamp(32px, 5vw, 65px)/1.1 var(--font-body);
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 
@@ -50,13 +51,37 @@
   overflow-wrap: anywhere;
 }
 
-.recent-screenings {margin:32px 0;}
-.recent-screenings h2 {font:400 36px var(--font-editorial);margin-bottom:16px;}
-.recent-screenings p,.recent-screenings small {color:var(--on-surface-muted);}
-.recent-screenings a {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--outline-variant);}
-.recent-screenings a:hover,.history-retry {color:var(--accent);}
-.recent-screenings strong,.recent-screenings small {display:block;}
-.history-retry {text-decoration:underline;min-height:44px;}
+.recent-screenings {
+  margin: 32px 0;
+}
+.recent-screenings h2 {
+  font: 750 26px var(--font-body);
+  margin-bottom: 16px;
+}
+.recent-screenings p,
+.recent-screenings small {
+  color: var(--on-surface-muted);
+}
+.recent-screenings a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.recent-screenings a:hover,
+.history-retry {
+  color: var(--accent);
+}
+.recent-screenings strong,
+.recent-screenings small {
+  display: block;
+}
+.history-retry {
+  text-decoration: underline;
+  min-height: 44px;
+}
 .profile-signout {
   display: inline-flex;
   align-items: center;
@@ -76,7 +101,7 @@
   margin-bottom: 32px;
 }
 
-@media(max-width:560px) {
+@media (max-width: 560px) {
   .profile-header {
     align-items: start;
   }
@@ -93,15 +118,58 @@
   }
 }
 
-.history-entry {display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--outline-variant);}
-.history-entry a {flex:1;min-width:0;border:0;}
-.history-entry strong {overflow-wrap:anywhere;}
-.history-entry button {color:var(--on-surface-muted);font:12px var(--font-body);text-decoration:underline;min-height:44px;}
-.history-entry button:hover {color:var(--accent);}
-.profile-header h1,.profile-empty h1 {font-family:var(--font-poster);text-transform:uppercase;font-weight:800;}
+.history-entry {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.history-entry a {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+}
+.history-entry strong {
+  overflow-wrap: anywhere;
+}
+.history-entry button {
+  color: var(--on-surface-muted);
+  font: 12px var(--font-body);
+  text-decoration: underline;
+  min-height: 44px;
+}
+.history-entry button:hover {
+  color: var(--accent);
+}
 
-.profile-links {display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid var(--outline);padding-block:8px;}
-.profile-links a {display:flex;min-height:44px;align-items:center;gap:8px;}
-.profile-links i,.profile-links a:hover {color:var(--accent);}
-.profile-avatar {border-radius:0;background:var(--accent);color:var(--surface-base);font:800 36px var(--font-poster);}
-.recent-screenings h2 {font:italic 500 34px var(--font-script);letter-spacing:-.055em;}
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  border-bottom: 1px solid var(--outline);
+  padding-block: 8px;
+}
+.profile-links a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+.profile-links i,
+.profile-links a:hover {
+  color: var(--accent);
+}
+h1,
+.recent-screenings h2 {
+  font: 400 clamp(40px, 5vw, 80px)/1.08 var(--font-display);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.profile-avatar {
+  border-radius: 0;
+  background: var(--on-surface);
+  color: var(--surface-base);
+}
+.recent-screenings h2 {
+  font-size: 40px;
+}

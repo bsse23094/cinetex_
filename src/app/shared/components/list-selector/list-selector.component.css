@@ -1,1 +1,31 @@
-/* Component styles defined in global styles.css */
+p {
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+.list-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--outline-variant);
+}
+.list-option[aria-pressed='true'] i {
+  color: var(--accent);
+}
+small {
+  margin-left: auto;
+}
+label {
+  display: block;
+  margin: 20px 0 8px;
+  font-size: 13px;
+}
+.modal-footer {
+  justify-content: flex-end;
+}
+.close-btn {
+  flex: none;
+}

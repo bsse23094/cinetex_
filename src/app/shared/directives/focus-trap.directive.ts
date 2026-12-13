@@ -1,4 +1,14 @@
-import { AfterViewInit, Directive, ElementRef, HostListener, inject, Input, OnChanges, OnDestroy, PLATFORM_ID } from '@angular/core';
+import {
+  AfterViewInit,
+  Directive,
+  ElementRef,
+  HostListener,
+  inject,
+  Input,
+  OnChanges,
+  OnDestroy,
+  PLATFORM_ID,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 /** Keeps keyboard focus inside an open overlay and returns it to its trigger. */
@@ -11,12 +21,20 @@ export class FocusTrapDirective implements AfterViewInit, OnChanges, OnDestroy {
   private previous: HTMLElement | null = null;
   private frame = 0;
 
-  ngAfterViewInit(): void { this.ready = true; this.sync(); }
-  ngOnChanges(): void { if (this.ready) this.sync(); }
+  ngAfterViewInit(): void {
+    this.ready = true;
+    this.sync();
+  }
+  ngOnChanges(): void {
+    if (this.ready) this.sync();
+  }
 
   private candidates(): HTMLElement[] {
-    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex="0"]'))
-      .filter(element => element.getClientRects().length > 0 && !element.closest('[inert]'));
+    return Array.from(
+      this.host.nativeElement.querySelectorAll<HTMLElement>(
+        'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex="0"]',
+      ),
+    ).filter((element) => element.getClientRects().length > 0 && !element.closest('[inert]'));
   }
 
   private sync(): void {
@@ -34,14 +52,27 @@ export class FocusTrapDirective implements AfterViewInit, OnChanges, OnDestroy {
     const items = this.candidates();
     const first = items[0];
     const last = items[items.length - 1];
-    if (!first) { event.preventDefault(); return; }
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    if (!first) {
+      event.preventDefault();
+      return;
+    }
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   private restore(): void {
     if (this.previous?.isConnected) this.previous.focus();
     this.previous = null;
   }
-  ngOnDestroy(): void { if (this.browser) { cancelAnimationFrame(this.frame); this.restore(); } }
+  ngOnDestroy(): void {
+    if (this.browser) {
+      cancelAnimationFrame(this.frame);
+      this.restore();
+    }
+  }
 }

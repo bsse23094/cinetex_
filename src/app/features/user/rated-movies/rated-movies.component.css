@@ -1,34 +1,45 @@
-:host {
+.rated-grid {
   display: block;
 }
-
-.rating-stars {
-  display: inline-flex;
-  gap: 3px;
-  margin-right: 8px;
+.rated-card {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--outline-variant);
+  padding: 16px 0;
 }
-
-.rating-stars i {
-  color: var(--outline);
-  font-size: 9px;
+.card-title {
+  font-size: clamp(17px, 2vw, 25px);
 }
-
-.rating-stars i.filled {
+.card-meta {
+  justify-content: start;
+  font-size: 13px;
+}
+.rating-editor {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.rating-editor button {
+  color: var(--on-surface-muted);
+  min-height: 44px;
+  font-size: 13px;
+}
+.rating-editor button:hover {
   color: var(--accent);
 }
-
-.card-meta {
-  justify-content: flex-start;
-}
-
-.rated-card .card-poster {
-  display: block;
-}
-
-.rated-card .card-poster img {
-  transition: transform .4s;
-}
-
-.rated-card:hover .card-poster img {
-  transform: scale(1.035);
+@media (max-width: 700px) {
+  .rated-card {
+    grid-template-columns: 64px 1fr;
+    gap: 10px 16px;
+  }
+  .card-content {
+    padding: 0;
+  }
+  .rating-editor {
+    grid-column: 1/-1;
+    justify-content: space-between;
+    gap: 4px;
+  }
 }

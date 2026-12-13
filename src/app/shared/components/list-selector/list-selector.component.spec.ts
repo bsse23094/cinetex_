@@ -14,6 +14,7 @@ describe('ListSelectorComponent', () => {
 
     fixture = TestBed.createComponent(ListSelectorComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('movie', { id: 1, title: 'Example', poster_path: null, vote_average: 7, release_date: '2024-01-01' });
     fixture.detectChanges();
   });
 

@@ -1,22 +1,23 @@
 <div class="library-container">
-  <div class="library-header">
-    <div class="header-content">
-      <span class="page-eyebrow">Your collection</span>
-      <h1 class="page-title">Your library</h1>
-      <p class="page-subtitle">Your saved films, ratings and personal collections.</p>
-    </div>
-  </div>
-
-  <nav class="library-shortcuts" aria-label="Your library">
-    <a routerLink="/favorites"><i class="far fa-heart" aria-hidden="true"></i><span>Favorites<small>{{ favoriteCount }} saved</small></span><b aria-hidden="true">&#8599;</b></a>
-    <a routerLink="/rated"><i class="fas fa-star" aria-hidden="true"></i><span>Ratings<small>{{ ratedCount }} rated</small></span><b aria-hidden="true">&#8599;</b></a>
-  </nav>
-  <h2 class="collections-heading">Collections <small>{{ lists.length }}</small></h2>
+  <app-library-heading />
+  <app-continue />
+  <h2 class="collections-heading">
+    Collections <small>{{ lists.length }}</small>
+  </h2>
   <div id="create-collection" class="create-list-section">
     <form (ngSubmit)="addList()" class="create-list-form">
       <div class="form-group">
         <label for="collection-name">Name your collection</label>
-        <input id="collection-name" [(ngModel)]="newListTitle" name="newListTitle" type="text" placeholder="Sunday cinema, all-time favorites..." required maxlength="80" class="sleek-input" />
+        <input
+          id="collection-name"
+          [(ngModel)]="newListTitle"
+          name="newListTitle"
+          type="text"
+          placeholder="Sunday cinema, all-time favorites..."
+          required
+          maxlength="80"
+          class="sleek-input"
+        />
       </div>
       <button type="submit" class="btn-create" [disabled]="!newListTitle.trim()">
         <i class="fas fa-plus"></i>
@@ -26,47 +27,64 @@
   </div>
 
   <div class="collections-grid">
-    <div #collectionCard *ngFor="let list of lists" class="collection-card" [routerLink]="['/list', list.id]" role="link" tabindex="0" [attr.aria-label]="'Open ' + list.title + ' collection'" (keydown.enter)="collectionCard.click()" (keydown.space)="$event.preventDefault(); collectionCard.click()">
-      <div class="collection-preview">
-        <div class="preview-stack">
-          <ng-container *ngFor="let movieId of list.movies.slice(0, 3); let i = index">
-            <img
-              [src]="getMoviePoster(movieId)"
-              [alt]="'Movie poster'"
-              class="preview-poster"
-              [style.z-index]="3 - i"
-              [style.transform]="'translateX(' + (i * 20) + 'px) rotate(' + (i * 2 - 2) + 'deg)'"
-            />
-          </ng-container>
-          <div *ngIf="list.movies.length > 3" class="more-count">
-            <span>+{{ list.movies.length - 3 }}</span>
-          </div>
-          <div *ngIf="list.movies.length === 0" class="empty-preview">
-            <i class="fas fa-film"></i>
-            <span>empty collection</span>
-          </div>
-        </div>
-        <div class="collection-overlay">
-          <div class="view-btn">
-            <i class="fas fa-arrow-right"></i>
-          </div>
-        </div>
-      </div>
-
-      <div class="collection-info">
-        <h3 class="collection-title">{{ list.title }}</h3>
-        <div class="collection-meta">
-          <span class="item-count">
-            <i class="fas fa-film"></i>
-            {{ list.movies.length }} {{ list.movies.length === 1 ? 'item' : 'items' }}
+    @for (list of lists; track $index) {
+      <article class="collection-card">
+        <a class="collection-row" [routerLink]="['/list', list.id]">
+          <span class="stack">
+            @for (movieId of list.movies.slice(0, 3); track movieId; let i = $index) {
+              <img
+                [src]="getMoviePoster(movieId)"
+                alt=""
+                loading="lazy"
+                [style.left.px]="i * 22"
+                [style.z-index]="3 - i"
+              />
+            } @empty {
+              <i class="fas fa-layer-group"></i>
+            }
           </span>
-          <button type="button" class="btn-delete-mini" [attr.aria-label]="'Delete ' + list.title + ' collection'" (click)="deleteList(list.id); $event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()">
-            <i class="fas fa-trash"></i>
-          </button>
-        </div>
+          <span class="collection-name"
+            >{{ list.title
+            }}<small
+              >{{ list.movies.length }} {{ list.movies.length === 1 ? 'title' : 'titles' }}</small
+            ></span
+          >
+          <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </a>
+        <button
+          class="btn-delete-mini"
+          [attr.aria-label]="'Delete ' + list.title + ' collection'"
+          (click)="pendingDelete = list"
+        >
+          <i class="fas fa-trash"></i>
+        </button>
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <div class="empty-icon"><i class="fas fa-layer-group"></i></div>
+        <h3>Start a collection</h3>
+        <p>Give it a name above, then use the plus button on a title to add it here.</p>
       </div>
-    </div>
-
-
+    }
   </div>
+  @if (pendingDelete; as target) {
+    <div class="modal-overlay" (click)="pendingDelete = null">
+      <section
+        class="modal-content"
+        [appFocusTrap]="true"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="remove-title"
+        (keydown.escape)="pendingDelete = null"
+        (click)="$event.stopPropagation()"
+      >
+        <h3 id="remove-title">Delete “{{ target.title }}”?</h3>
+        <p>This removes the collection from this device. Your favorites and ratings stay saved.</p>
+        <div class="modal-footer">
+          <button class="btn-secondary" (click)="pendingDelete = null">Cancel</button>
+          <button class="btn-primary" (click)="deleteList(target.id); pendingDelete = null">Delete</button>
+        </div>
+      </section>
+    </div>
+  }
 </div>

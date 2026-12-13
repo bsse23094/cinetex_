@@ -1,74 +1,17 @@
-# Cinetex Chatbot - Cloudflare Worker
+# Cinetex Worker
 
-This folder contains the Cloudflare Worker that proxies requests to the Gemini API for the CineBot movie assistant.
+The same Worker handles catalogue GET requests under `/tmdb/` and film Concierge POST requests at `/`. The browser can use a Supabase publishable key. TMDB and Gemini credentials belong in [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
 
-## Deployment Instructions
+Run these commands in this directory from an authorized Cloudflare account when releasing.
 
-### Option 1: Cloudflare Dashboard (Recommended for quick setup)
-
-1. Go to [Cloudflare Workers Dashboard](https://dash.cloudflare.com/)
-2. Sign up or log in to your account
-3. Click "Workers & Pages" → "Create Worker"
-4. Name your worker: `cinetex-chatbot`
-5. Copy the contents of `worker.js` and paste it into the editor
-6. Click "Save and Deploy"
-7. Your endpoint will be: `https://cinetex-chatbot.<your-subdomain>.workers.dev`
-
-### Option 2: Using Wrangler CLI
-
-1. Install Wrangler:
-   ```bash
-   npm install -g wrangler
-   ```
-
-2. Authenticate:
-   ```bash
-   wrangler login
-   ```
-
-3. Create wrangler.toml:
-   ```toml
-   name = "cinetex-chatbot"
-   main = "worker.js"
-   compatibility_date = "2024-01-01"
-   ```
-
-4. Deploy:
-   ```bash
-   wrangler deploy
-   ```
-
-## Configuration
-
-After deploying, update the `WORKER_URL` in `src/app/core/services/chatbot.service.ts` to match your worker URL:
-
-```typescript
-private readonly WORKER_URL = 'https://cinetex-chatbot.<your-subdomain>.workers.dev';
+```sh
+npx wrangler secret put TMDB_API_KEY
+npx wrangler secret put GEMINI_API_KEY
+npx wrangler deploy
 ```
 
-## Security Notes
+Use a fresh TMDB API key because an older client build shipped the previous value. Keep the active Gemini secret if already configured. The Worker accepts the existing client payload, supplies its own instructions to Gemini and returns a JSON response or a non-success status with an error field.
 
-- The API key is stored in the worker, not exposed to the client
-- CORS is configured to allow requests from any origin (adjust as needed)
-- Rate limiting can be added through Cloudflare's dashboard
+The default allowed website origins are `https://cinetex.tech` and `https://bsse23094.github.io`. For a different site, set `ALLOWED_ORIGINS` to comma-separated origins without paths or spaces. Localhost development origins are also supported. CORS governs browser access. The API remains public. The two [rate limit bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) use separate namespaces for catalogue and chat. Confirm namespace assignments before deploying to another account.
 
-## API Reference
-
-**POST /**
-
-Request body:
-```json
-{
-  "systemPrompt": "You are CineBot...",
-  "messages": [
-    { "role": "user", "parts": [{ "text": "Recommend a movie" }] }
-  ]
-}
-```
-
-Response:
-```json
-{
-  "response": "I'd recommend **The Shawshank Redemption**..."
-}
-```
+Verify a GET to `/tmdb/movie/693134` from the allowed site, a 400 on an unexpected query field, a successful Concierge prompt and recovery on upstream failure. Keep logging free of credentials, query strings and conversations. The local gateway serves only catalogue GET and OPTIONS requests. Run `npm run test:ux` in the repository root for handler contract tests.

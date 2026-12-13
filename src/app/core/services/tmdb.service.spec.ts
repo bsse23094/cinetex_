@@ -1,13 +1,17 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { TmdbService } from './tmdb.service';
+import { TMDBService } from './tmdb.service';
 
-describe('TmdbService', () => {
-  let service: TmdbService;
+describe('TMDBService', () => {
+  let service: TMDBService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(TmdbService);
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(TMDBService);
   });
 
   it('should be created', () => {

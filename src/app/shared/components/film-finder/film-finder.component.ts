@@ -1,7 +1,8 @@
-import { Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
+import {rank, recentSearches, rememberSearch} from '../../../core/services/search';
+import { Component, Input, Output, EventEmitter, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription, switchMap, timer, timeout } from 'rxjs';
-import { MovieService } from '../../../features/movie/movie.service';
+import { TMDBService } from '../../../core/services/tmdb.service';
 import { programme } from '../../../features/movie/movie-search/programme';
 import { PosterUrlPipe } from '../../pipes/poster-url.pipe';
 
@@ -26,16 +27,24 @@ interface FinderHit {
 export class FilmFinderComponent implements OnDestroy {
   @ViewChild('dialog') dialog!: ElementRef<HTMLDialogElement>;
   @ViewChild('input') input!: ElementRef<HTMLInputElement>;
+  @Input() initialQuery='';
+  @Output() dismiss = new EventEmitter<void>();
   readonly programme = programme;
+  ngAfterViewInit() {
+    queueMicrotask(()=>{if(this.dialog?.nativeElement.isConnected)this.open(this.initialQuery);});
+  }
+  recent:string[] = [];
+  clearRecent(){ rememberSearch(''); this.recent=[]; }
   query = '';
   hits: FinderHit[] = [];
   state: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
-  private readonly movies = inject(MovieService);
+  private readonly movies = inject(TMDBService);
   private readonly router = inject(Router);
   private request?: Subscription;
 
   open(query: string): void {
     if (!this.dialog.nativeElement.open) {
+      this.recent = recentSearches();
       this.input.nativeElement.value = query;
       this.lookup(query);
       this.dialog.nativeElement.showModal();
@@ -50,20 +59,20 @@ export class FilmFinderComponent implements OnDestroy {
 
   lookup(value: string): void {
     this.request?.unsubscribe();
-    this.query = value.trim();
+    this.query = value.trim().slice(0,200);
     this.hits = [];
     if (this.query.length < 2) {
       this.state = 'idle';
       return;
     }
     this.state = 'loading';
-    this.request = timer(220).pipe(
+    this.request = timer(this.query.length < 4 ? 230 : 125).pipe(
       switchMap(() => this.movies.multiSearch(this.query).pipe(timeout(8000)))
     ).subscribe({
       next: response => {
-        this.hits = (response.results || []).filter((hit: FinderHit) =>
+        this.hits = rank<FinderHit>((response.results || []).filter((hit: FinderHit) =>
           ['movie', 'tv', 'person'].includes(hit.media_type) && (hit.name || hit.title)
-        ).slice(0, 5);
+        ),this.query).slice(0,5);
         this.state = 'ready';
       },
       error: () => this.state = 'failed'
@@ -81,9 +90,10 @@ export class FilmFinderComponent implements OnDestroy {
       this.search(hit.name);
       return;
     }
+    rememberSearch(hit.title || hit.name || this.query);
     this.close();
     if (hit.media_type === 'tv') {
-      void this.router.navigate(['/watch', hit.id], { queryParams: {type: 'tv', season: 1, episode: 1} });
+      void this.router.navigate(['/series', hit.id]);
     } else {
       void this.router.navigate(['/movie', hit.id]);
     }
@@ -97,6 +107,6 @@ export class FilmFinderComponent implements OnDestroy {
     controls[(index + direction + controls.length) % controls.length].focus();
   }
 
-  cancelLookup(): void { this.request?.unsubscribe(); }
-  ngOnDestroy(): void { this.cancelLookup(); }
+  cancelLookup(): void { this.request?.unsubscribe(); this.dismiss.emit(); }
+  ngOnDestroy(): void { this.request?.unsubscribe(); }
 }

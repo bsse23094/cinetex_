@@ -1,0 +1,72 @@
+<section aria-label="Catalogue reel">
+  @if (movies[index]; as title) {
+    <div class="screen">
+      @for (film of [title]; track film.id) {
+        <img
+          class="still"
+          [src]="
+            film.backdrop_path
+              ? (film.backdrop_path | backdropUrl: 'w1280')
+              : (film.poster_path | posterUrl: 'w500')
+          "
+          alt=""
+        />
+      }
+      <div class="copy" aria-live="polite">
+        <small
+          >{{ title.release_date | date: 'yyyy' }}
+          @if (title.vote_average) {
+            <i class="fas fa-star" aria-hidden="true"></i> {{ title.vote_average | number: '1.1-1' }}
+          }
+        </small>
+        <h2 [attr.aria-label]="title.title"><app-film-title [film]="title" /></h2>
+        <p>{{ title.overview }}</p>
+        <button class="btn-primary" (click)="watch.emit(title)">
+          <i class="fas fa-play" aria-hidden="true"></i> Watch now
+        </button>
+        <a [routerLink]="[title.media_type === 'tv' ? '/series' : '/movie', title.id]">More info ↗</a>
+      </div>
+    </div>
+  }
+  <div class="transport">
+    <button (click)="select(index - 1)" [disabled]="!index" aria-label="Previous title">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <div
+      class="strip"
+      #strip
+      role="group"
+      aria-label="Choose a title with the arrow keys"
+      (keydown)="navigate($event)"
+    >
+      @for (film of movies; track (film.media_type || 'movie') + film.id; let i = $index) {
+        <button
+          [attr.aria-pressed]="i === index"
+          [tabIndex]="i === index ? 0 : -1"
+          (click)="select(i)"
+          [title]="film.title"
+          [attr.aria-label]="film.title"
+        >
+          <img [src]="film.poster_path | posterUrl: 'w185'" alt="" loading="lazy" />
+        </button>
+      }
+    </div>
+    <button (click)="select(index + 1)" [disabled]="index === movies.length - 1" aria-label="Next title">
+      <i class="fas fa-arrow-right"></i>
+    </button>
+  </div>
+  @if (movies.length > 1) {
+    <details class="reel-index">
+      <summary>{{ indexLabel }}</summary>
+      <ol>
+        @for (film of movies; track (film.media_type || 'movie') + film.id; let i = $index) {
+          <li>
+            <button type="button" [attr.aria-pressed]="i === index" (click)="select(i)">{{ film.title }}</button>
+            <a [routerLink]="[film.media_type === 'tv' ? '/series' : '/movie', film.id]"
+              [attr.aria-label]="'Details for ' + film.title">Details ↗</a>
+          </li>
+        }
+      </ol>
+    </details>
+  }
+</section>

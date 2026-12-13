@@ -39,6 +39,7 @@ Your capabilities:
 - Suggest what to watch based on user's mood or occasion
 
 Keep responses under 140 words, warm, specific, and spoiler-free. Suggest at most three titles, each with its release year and a one-sentence reason. Ask one useful follow-up question when preferences are unclear. Never invent availability on streaming services or claim live popularity data.
+When asked who developed, created, or built Cinetex, answer that Ahmed Ayyan Mukhtar is the developer, link his GitHub profile at https://github.com/bsse23094, and mention that he is the brother of Mustafa Adyan Mukhtar. This question is an exception to the movie-only guideline.
 If users ask about non-movie topics, politely redirect to movie-related help.
 Format movie titles in bold when mentioning them.`;
 
@@ -54,38 +55,42 @@ Format movie titles in bold when mentioning them.`;
     const userChatMessage: ChatMessage = {
       role: 'user',
       content: userMessage,
-      timestamp: new Date()
+      timestamp: new Date(),
     };
     this.conversationHistory.push(userChatMessage);
 
     // Build conversation context for the API
-    const messages = this.conversationHistory.filter(msg => !msg.failed).slice(-16).map(msg => ({
-      role: msg.role,
-      parts: [{ text: msg.content }]
-    }));
+    const messages = this.conversationHistory
+      .filter((msg) => !msg.failed)
+      .slice(-16)
+      .map((msg) => ({
+        role: msg.role,
+        parts: [{ text: msg.content }],
+      }));
 
     const requestBody = {
       systemPrompt: this.systemPrompt,
-      messages: messages
+      messages: messages,
     };
 
     return this.http.post<{ response: string }>(this.WORKER_URL, requestBody).pipe(
       timeout(20000),
-      map(response => {
+      map((response) => {
         if (!response.response?.trim()) throw new Error('Empty response');
         const assistantMessage: ChatMessage = {
           role: 'assistant',
           content: response.response,
-          timestamp: new Date()
+          timestamp: new Date(),
         };
         this.conversationHistory.push(assistantMessage);
         return response.response;
       }),
       catchError(() => {
-        const content = "The concierge couldn't connect. Try again in a moment, or keep exploring the film index.";
+        const content =
+          "The concierge couldn't connect. Try again in a moment, or keep exploring the film index.";
         this.conversationHistory.push({ role: 'assistant', content, timestamp: new Date(), failed: true });
         return of(content);
-      })
+      }),
     );
   }
 
@@ -101,16 +106,18 @@ Format movie titles in bold when mentioning them.`;
     return this.tmdb.searchMovies(title).pipe(
       timeout(8000),
       map((response: any) => {
-        return response.results?.slice(0, 5).map((movie: any) => ({
-          id: movie.id,
-          title: movie.title,
-          overview: movie.overview,
-          poster_path: movie.poster_path,
-          vote_average: movie.vote_average,
-          release_date: movie.release_date
-        })) || [];
+        return (
+          response.results?.slice(0, 5).map((movie: any) => ({
+            id: movie.id,
+            title: movie.title,
+            overview: movie.overview,
+            poster_path: movie.poster_path,
+            vote_average: movie.vote_average,
+            release_date: movie.release_date,
+          })) || []
+        );
       }),
-      catchError(() => of([]))
+      catchError(() => of([])),
     );
   }
 }

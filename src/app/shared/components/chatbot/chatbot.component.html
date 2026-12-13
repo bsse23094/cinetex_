@@ -1,11 +1,113 @@
-<section id="film-concierge" role="dialog" aria-labelledby="concierge-title" [attr.inert]="!isOpen ? '' : null" (keydown.escape)="closeChat()" class="chat-window" [class.open]="isOpen">
-  <header class="chat-header"><div class="chat-header-info"><span class="chat-avatar" aria-hidden="true">&#10035;</span><div><h2 id="concierge-title">The concierge</h2><span class="chat-status">Film recommendations</span></div></div><div class="chat-header-actions"><button class="header-btn" (click)="clearChat()" aria-label="Start a new conversation" title="New conversation" *ngIf="messages.length"><i class="fas fa-plus" aria-hidden="true"></i></button><button class="header-btn" (click)="closeChat()" aria-label="Close concierge"><i class="fas fa-times" aria-hidden="true"></i></button></div></header>
-  <div class="chat-messages" #messagesContainer data-lenis-prevent>
-    <div class="welcome-section" *ngIf="!messages.length"><h3>What do you feel<br><em>like watching?</em></h3><p>Tell me a film you loved, a mood, or how you want tonight to feel.</p><div class="quick-actions"><button *ngFor="let action of quickActions" (click)="sendQuickAction(action.message)"><span><strong>{{ action.label }}</strong><small>{{ action.note }}</small></span><i class="fas fa-arrow-right" aria-hidden="true"></i></button></div></div>
-    <div class="message-list" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions">
-      <div class="message" *ngFor="let msg of messages; let last = last" [class.user]="msg.role === 'user'" [class.failed]="msg.failed"><span class="message-author">{{ msg.role === 'user' ? 'You' : 'Concierge' }}</span><div class="message-bubble" [innerHTML]="formatMessage(msg.content)"></div><div class="chat-picks" *ngIf="msg.picks?.length"><a *ngFor="let film of msg.picks" [routerLink]="['/movie', film.id]" (click)="closeChat()"><img [src]="film.poster_path | posterUrl:'w185'" alt="" loading="lazy"><span><strong>{{ film.title }}</strong><small>{{ film.release_date | date:'yyyy' }}<ng-container *ngIf="film.vote_average"> &middot; {{ film.vote_average | number:'1.1-1' }} / 10</ng-container></small></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a></div><button class="retry-chat" *ngIf="msg.failed && last" (click)="retry()"><i class="fas fa-redo" aria-hidden="true"></i> Try again</button></div>
+@if (isOpen) {
+  <button tabindex="-1" class="curtain" aria-label="Dismiss concierge" (click)="closeChat()"></button>
+}
+<section
+  id="film-concierge"
+  [appFocusTrap]="isOpen"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="concierge-title"
+  [attr.inert]="!isOpen ? '' : null"
+  (keydown.escape)="closeChat()"
+  class="chat-window"
+  [class.open]="isOpen"
+>
+  <header class="chat-header">
+    <div class="chat-header-info">
+      <span class="chat-avatar" aria-hidden="true"><i class="fas fa-audio-lines"></i></span>
+      <div>
+        <h2 id="concierge-title">Concierge</h2>
+        <span class="chat-status">AI film guide</span>
+      </div>
     </div>
-    <div class="typing" *ngIf="isLoading" role="status"><span></span><span></span><span></span><small>Finding your next story</small></div>
+    <div class="chat-header-actions">
+      <button
+        class="header-btn"
+        (click)="clearChat()"
+        aria-label="Start a new conversation"
+        title="New conversation"
+        *ngIf="messages.length"
+      >
+        <i class="fas fa-plus" aria-hidden="true"></i></button
+      ><button class="header-btn" (click)="closeChat()" aria-label="Close concierge">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+  <div class="chat-messages" #messagesContainer>
+    <div class="welcome-section" *ngIf="!messages.length">
+      <h3>What are you<br /><em>in the mood for?</em></h3>
+      <p>Name a film you loved or describe the kind of story you want tonight.</p>
+      <div class="quick-actions">
+        <button *ngFor="let action of quickActions" (click)="sendQuickAction(action.message)">
+          <span
+            ><strong>{{ action.label }}</strong
+            ><small>{{ action.note }}</small></span
+          ><i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    <div
+      class="message-list"
+      role="log"
+      aria-label="Conversation"
+      aria-live="polite"
+      aria-relevant="additions"
+    >
+      <div
+        class="message"
+        *ngFor="let msg of messages; let last = last"
+        [class.user]="msg.role === 'user'"
+        [class.failed]="msg.failed"
+      >
+        <span class="message-author">{{ msg.role === 'user' ? 'You' : 'Concierge' }}</span>
+        <div class="message-bubble" [innerHTML]="formatMessage(msg.content)"></div>
+        <div class="chat-picks" *ngIf="msg.picks?.length">
+          <a *ngFor="let film of msg.picks" [routerLink]="['/movie', film.id]" (click)="closeChat()"
+            ><img [src]="film.poster_path | posterUrl: 'w185'" alt="" loading="lazy" /><span
+              ><strong>{{ film.title }}</strong
+              ><small
+                >{{ film.release_date | date: 'yyyy'
+                }}<ng-container *ngIf="film.vote_average">
+                  &middot; {{ film.vote_average | number: '1.1-1' }} / 10</ng-container
+                ></small
+              ></span
+            ><i class="fas fa-arrow-right" aria-hidden="true"></i
+          ></a>
+        </div>
+        <button class="retry-chat" *ngIf="msg.failed && last" (click)="retry()">
+          <i class="fas fa-redo" aria-hidden="true"></i> Try again
+        </button>
+      </div>
+    </div>
+    <div class="typing" *ngIf="isLoading" role="status">
+      <span></span><span></span><span></span><small>Finding your next story</small>
+    </div>
   </div>
-  <form class="chat-input-area" (ngSubmit)="sendMessage()"><div class="chat-input-container"><textarea #messageInput name="message" rows="2" class="chat-input" aria-label="Message the film concierge" placeholder="I'm in the mood for..." [(ngModel)]="userMessage" (keydown)="onKeyDown($event)" maxlength="1200"></textarea><button class="send-btn" type="submit" aria-label="Send message" [disabled]="!userMessage.trim() || isLoading"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button></div><p class="composer-note"><span>AI film guide &middot; May make mistakes</span><span>{{ userMessage.length }}/1200</span></p></form>
+  <form class="chat-input-area" (ngSubmit)="sendMessage()">
+    <div class="chat-input-container">
+      <textarea
+        #messageInput
+        name="message"
+        rows="2"
+        class="chat-input"
+        aria-label="Message the film concierge"
+        placeholder="I'm in the mood for..."
+        [(ngModel)]="userMessage"
+        (keydown)="onKeyDown($event)"
+        maxlength="1200"
+      ></textarea
+      ><button
+        class="send-btn"
+        type="submit"
+        aria-label="Send message"
+        [disabled]="!userMessage.trim() || isLoading"
+      >
+        <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p class="composer-note">
+      <span>AI can make mistakes</span><span>{{ userMessage.length }}/1200</span>
+    </p>
+  </form>
 </section>

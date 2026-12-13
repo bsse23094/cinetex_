@@ -1,3 +1,4 @@
+import { FocusTrapDirective } from '../../directives/focus-trap.directive';
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, inject, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { PosterUrlPipe } from '../../pipes/poster-url.pipe';
 
 @Component({
   selector: 'app-chatbot', standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, PosterUrlPipe],
+  imports: [FocusTrapDirective, CommonModule, FormsModule, RouterModule, PosterUrlPipe],
   templateUrl: './chatbot.component.html', styleUrls: ['./chatbot.component.css']
 })
 export class ChatbotComponent implements OnInit, OnDestroy {

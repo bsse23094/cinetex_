@@ -24,6 +24,7 @@ export class AuthComponent {
   constructor(private readonly auth: SupabaseAuthService, private readonly router: Router) {}
 
   setMode(mode: 'signin' | 'signup'): void {
+    if (this.isSubmitting) return;
     this.mode = mode;
     this.errorMessage = '';
     this.noticeMessage = '';
@@ -33,6 +34,16 @@ export class AuthComponent {
     this.errorMessage = '';
     this.noticeMessage = '';
 
+    if (this.isSubmitting) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(this.email.trim())) {
+      this.errorMessage='Enter a valid email address.';return;
+    }
+    if (!this.password || (this.mode === 'signup' && this.password.length < 6)) {
+      this.errorMessage=this.mode === 'signup' ? 'Use at least six characters.' : 'Enter your password.';return;
+    }
+    if (this.mode==='signup' && !this.displayName.trim()) {
+      this.errorMessage='Enter your display name.';return;
+    }
     if (this.mode === 'signup' && this.password !== this.confirmPassword) {
       this.errorMessage = 'Passwords do not match.';
       return;

@@ -1,103 +1,108 @@
-// core/services/tmdb.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { defer, finalize, Observable, of, retry, shareReplay, tap, throwError, timeout, timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
+
+type Params = Record<string, number | string>;
+interface Page {
+  results: any[];
+  total_pages: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TMDBService {
-  constructor(private http: HttpClient) { }
+  private readonly pending = new Map<string, Observable<any>>();
+  private readonly cache = new Map<string, { until: number; data: unknown }>();
+  private readonly base = environment.tmdbBaseUrl;
+  constructor(private http: HttpClient) {}
+
+  private useSnapshot(): boolean {
+    if (typeof document === 'undefined') return true;
+    const built = document.querySelector<HTMLMetaElement>('meta[name="catalogue-built"]');
+    return !built || Date.now() - Number(built.content) < 3600000;
+  }
+
+  private read<T = Page>(path: string, params: Params = {}): Observable<T> {
+    const key = path + JSON.stringify(params);
+    return defer(() => {
+      const hit = this.cache.get(key);
+      this.cache.delete(key);
+      if (hit && hit.until > Date.now()) {
+        this.cache.set(key, hit);
+        return of(hit.data as T);
+      }
+      const current = this.pending.get(key);
+      if (current) return current;
+      const request = this.http
+        .get<T>(this.base + '/' + path, { params, transferCache: this.useSnapshot() })
+        .pipe(
+          timeout(10500),
+          retry({
+            count: 1,
+            delay: (err) =>
+              [502, 503, 504].includes(err.status) && !path.startsWith('search/')
+                ? timer(350)
+                : throwError(() => err),
+          }),
+          tap((data) => {
+            if (this.cache.size >= 64) this.cache.delete(this.cache.keys().next().value!);
+            this.cache.set(key, { data, until: Date.now() + (path.startsWith('search/') ? 90000 : 300000) });
+          }),
+          finalize(() => this.pending.delete(key)),
+          shareReplay({ bufferSize: 1, refCount: true }),
+        );
+      this.pending.set(key, request);
+      return request;
+    });
+  }
 
   searchMovies(query: string, page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/search/movie?api_key=${environment.tmdbApiKey}&query=${encodeURIComponent(query)}&page=${page}`
-    );
+    return this.read('search/movie', { query, page });
   }
-
-  // Multi-search: searches across movies, TV shows, and people
   multiSearch(query: string, page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/search/multi?api_key=${environment.tmdbApiKey}&query=${encodeURIComponent(query)}&page=${page}`
-    );
+    return this.read('search/multi', {
+      query: query.trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 200),
+      page,
+    });
   }
-
-  getMovieDetails(id: number) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/movie/${id}?api_key=${environment.tmdbApiKey}&append_to_response=credits,reviews,similar`
-    );
+  getMovieDetails(id: number, full = true) {
+    return this.read<any>('movie/' + id, full ? { append_to_response: 'credits,similar' } : {});
   }
-
-  // TV endpoints
-  searchTv(query: string, page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/search/tv?api_key=${environment.tmdbApiKey}&query=${encodeURIComponent(query)}&page=${page}`
-    );
+  getTvDetails(id: number, full = true) {
+    return this.read<any>('tv/' + id, full ? { append_to_response: 'credits,similar' } : {});
   }
-
-  getTvDetails(id: number) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/tv/${id}?api_key=${environment.tmdbApiKey}&append_to_response=credits,reviews,similar`
-    );
+  getTvSeasonDetails(id: number, season: number) {
+    return this.read<any>('tv/' + id + '/season/' + season);
   }
-
-  getTvSeasonDetails(tvId: number, seasonNumber: number) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/tv/${tvId}/season/${seasonNumber}?api_key=${environment.tmdbApiKey}`
-    );
+  getTrendingFilms(page = 1) {
+    return this.read('trending/movie/week', { page });
   }
-
-  // Get popular movies
-  getPopularMovies(page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/movie/popular?api_key=${environment.tmdbApiKey}&page=${page}`
-    );
-  }
-
-  // Get popular TV shows
   getPopularTv(page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/tv/popular?api_key=${environment.tmdbApiKey}&page=${page}`
-    );
+    return this.read('tv/popular', { page });
   }
-
-  // Get popular anime (TV shows with animation genre from Japan)
-  getPopularAnime(page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/discover/tv?api_key=${environment.tmdbApiKey}&with_genres=16&with_origin_country=JP&sort_by=popularity.desc&page=${page}`
-    );
-  }
-
-  // Get top rated movies
   getTopRatedMovies(page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/movie/top_rated?api_key=${environment.tmdbApiKey}&page=${page}`
-    );
+    return this.read('movie/top_rated', { page });
+  }
+  getPopularAnime(page = 1) {
+    return this.browse('anime', page, 0, 0, 'popularity.desc');
+  }
+  discoverMoviesByGenre(genre: number, page = 1) {
+    return this.browse('movie', page, genre, 0, 'popularity.desc');
+  }
+  getPersonCredits(id: number) {
+    return this.read<{ cast: any[]; crew: any[] }>('person/' + id + '/combined_credits');
   }
 
-  // Discover movies by genre (28=Action, 35=Comedy, 27=Horror, 53=Thriller, 878=Sci-Fi, 10749=Romance)
-  discoverMoviesByGenre(genreId: number, page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/discover/movie?api_key=${environment.tmdbApiKey}&with_genres=${genreId}&sort_by=popularity.desc&page=${page}`
-    );
-  }
-
-  // Get now playing movies
-  getNowPlayingMovies(page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/movie/now_playing?api_key=${environment.tmdbApiKey}&page=${page}`
-    );
-  }
-
-  // Get upcoming movies
-  getUpcomingMovies(page = 1) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/movie/upcoming?api_key=${environment.tmdbApiKey}&page=${page}`
-    );
-  }
-
-  // Get person (actor/crew) combined credits
-  getPersonCredits(personId: number) {
-    return this.http.get(
-      `${environment.tmdbBaseUrl}/person/${personId}/combined_credits?api_key=${environment.tmdbApiKey}`
-    );
+  browse(type: 'movie' | 'tv' | 'anime', page: number, genre: number, year: number, sort: string) {
+    const format = type === 'movie' ? 'movie' : 'tv';
+    const params: Params = { page, sort_by: sort };
+    if (genre) params['with_genres'] = genre;
+    if (type === 'anime') {
+      params['with_origin_country'] = 'JP';
+      params['with_genres'] = genre ? '16,' + genre : '16';
+    }
+    if (year) params[format === 'tv' ? 'first_air_date_year' : 'primary_release_year'] = year;
+    if (sort === 'vote_average.desc') params['vote_count.gte'] = 100;
+    return this.read('discover/' + format, params);
   }
 }

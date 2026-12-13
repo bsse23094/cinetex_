@@ -6,7 +6,7 @@
       <div class="list-meta">
         <span class="count">
           <i class="fas fa-film"></i>
-          {{ list.movies.length || 0 }} {{ (list.movies.length || 0) === 1 ? 'movie' : 'movies' }}
+          {{ list.movies.length || 0 }} {{ (list.movies.length || 0) === 1 ? 'title' : 'titles' }}
         </span>
       </div>
     </div>
@@ -20,19 +20,26 @@
 
   <div class="movies-grid" *ngIf="movies.length > 0; else emptyList">
     <div class="movie-card" *ngFor="let movie of movies">
-      <a class="poster-container" [routerLink]="['/watch',movie.id]" [queryParams]="{type: movie.media_type || 'movie'}" [attr.aria-label]="'Watch ' + movie.title">
-        <img [src]="getPosterUrl(movie.poster_path)" [alt]="movie.title">
+      <a
+        class="poster-container"
+        [routerLink]="['/watch', movie.id]"
+        [queryParams]="{ type: movie.media_type || 'movie' }"
+        [attr.aria-label]="'Watch ' + movie.title"
+      >
+        <img [src]="getPosterUrl(movie.poster_path)" [alt]="movie.title" />
       </a>
       <div class="card-info">
-        <div class="card-title">{{ movie.title }}</div>
+        <div class="card-title">
+          <a [routerLink]="[movie.media_type === 'tv' ? '/series' : '/movie', movie.id]">{{ movie.title }}</a>
+        </div>
         <div class="card-meta">
-          <span>{{ movie.release_date | date:'yyyy' }}</span>
+          <span>{{ movie.release_date | date: 'yyyy' }}</span>
           <span class="rating">
             <i class="fas fa-star text-accent"></i>
-            {{ movie.vote_average | number:'1.1-1' }}
+            {{ movie.vote_average | number: '1.1-1' }}
           </span>
         </div>
-        <button class="btn-danger" (click)="removeFromList(movie.id)">
+        <button class="btn-danger" (click)="removeFromList(movie)">
           <i class="fas fa-trash-alt"></i>
           Remove
         </button>
@@ -45,8 +52,11 @@
       <div class="empty-icon">
         <i class="fas fa-film"></i>
       </div>
-      <h3>No movies in this list yet</h3>
-      <p>Open a title in the player and choose Add to collection.</p><a class="browse-btn" routerLink="/">Browse titles <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      <h3>No titles in this list yet</h3>
+      <p>Choose the plus button on a movie or series to add it here.</p>
+      <a class="browse-btn" routerLink="/"
+        >Browse titles <i class="fas fa-arrow-right" aria-hidden="true"></i
+      ></a>
     </div>
   </ng-template>
 </div>

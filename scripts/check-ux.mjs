@@ -10,7 +10,9 @@ await build({
   platform: 'node',
   format: 'esm',
   packages: 'external',
-  tsconfig: 'tsconfig.json'
+  tsconfig: 'tsconfig.json',
 });
-const result = spawnSync(process.execPath, ['--test', '.angular/cache/ux/regression.mjs'], { stdio: 'inherit' });
+const result = spawnSync(process.execPath, ['--test', '.angular/cache/ux/regression.mjs'], {
+  stdio: 'inherit',
+});
 process.exitCode = result.status ?? 1;

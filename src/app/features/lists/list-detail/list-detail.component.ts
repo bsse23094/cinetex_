@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MovieList } from '../../../core/models/list.model';
 import { Movie } from '../../../core/models/movie.model';
-import { StorageService } from '../../../core/services/storage.service';
+import { StorageService, mediaKey } from '../../../core/services/storage.service';
 
 @Component({
   selector: 'app-list-detail',
@@ -49,9 +49,9 @@ export class ListDetailComponent implements OnInit {
     return 'https://image.tmdb.org/t/p/w500' + posterPath;
   }
 
-  removeFromList(movieId: number) {
+  removeFromList(movie:Movie) {
     if (this.list) {
-      this.storage.removeMovieFromList(this.list.id, movieId);
+      this.storage.removeMovieFromList(this.list.id, mediaKey(movie));
       this.refresh();
     }
   }

@@ -1,5 +1,8 @@
 <footer class="app-footer">
-  <a class="footer-brand" routerLink="/">Cinetex<span>.</span></a>
-  <nav aria-label="Footer"><a routerLink="/about">About</a><a routerLink="/privacy">Privacy</a><a routerLink="/terms">Terms</a><a href="#main-content">Back to top &uarr;</a></nav>
+  <a class="logo" routerLink="/"><img width="30" height="28" src="assets/favicon.svg" alt="" />Cinetex</a>
+  <nav aria-label="Footer">
+    <a routerLink="/about">About</a><a routerLink="/privacy">Privacy</a><a routerLink="/terms">Terms</a
+    ><a href="#main-content" (click)="$event.preventDefault(); backToTop()">Back to top &uarr;</a>
+  </nav>
   <small>&copy; {{ currentYear }} Cinetex</small>
 </footer>
