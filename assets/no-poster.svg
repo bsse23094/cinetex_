@@ -1,1 +1,7 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750" viewBox="0 0 500 750"><rect width="500" height="750" fill="#1c1d19"/><rect x="40" y="40" width="420" height="670" rx="180" fill="none" stroke="#45473d"/><path d="M280 320c-70-50-110 80-40 100 20 6 35-1 45-12" fill="none" stroke="#c4ae83" stroke-width="2"/><text x="250" y="480" text-anchor="middle" fill="#999b90" font-family="Georgia,serif" font-size="18">Artwork coming soon</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 750">
+<rect width="500" height="750" fill="#e7e6e0"/>
+<g fill="none" stroke="#6d6d62" stroke-width="6" transform="translate(201 306)">
+<rect width="98" height="76" rx="6"/><path d="M21 0v76M77 0v76M0 19h21M0 38h98M0 57h21M77 19h21M77 57h21"/>
+</g>
+<text x="250" y="440" font-family="sans-serif" text-anchor="middle" font-size="24" fill="#c1bccf">Artwork unavailable</text>
+</svg>

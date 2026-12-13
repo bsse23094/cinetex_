@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://cinetex.tech/</loc></url>
   <url><loc>https://cinetex.tech/shows/</loc></url>
+  <url><loc>https://cinetex.tech/movies/</loc></url>
+  <url><loc>https://cinetex.tech/anime/</loc></url>
   <url><loc>https://cinetex.tech/about/</loc></url>
   <url><loc>https://cinetex.tech/privacy/</loc></url>
   <url><loc>https://cinetex.tech/terms/</loc></url>
@@ -14,6 +16,7 @@
   <url><loc>https://cinetex.tech/movie/1236045/</loc></url>
   <url><loc>https://cinetex.tech/movie/1248832/</loc></url>
   <url><loc>https://cinetex.tech/movie/1255833/</loc></url>
+  <url><loc>https://cinetex.tech/movie/129/</loc></url>
   <url><loc>https://cinetex.tech/movie/1291595/</loc></url>
   <url><loc>https://cinetex.tech/movie/1368337/</loc></url>
   <url><loc>https://cinetex.tech/movie/1377237/</loc></url>
@@ -22,7 +25,11 @@
   <url><loc>https://cinetex.tech/movie/1423191/</loc></url>
   <url><loc>https://cinetex.tech/movie/1514026/</loc></url>
   <url><loc>https://cinetex.tech/movie/1561726/</loc></url>
+  <url><loc>https://cinetex.tech/movie/157336/</loc></url>
   <url><loc>https://cinetex.tech/movie/1712451/</loc></url>
+  <url><loc>https://cinetex.tech/movie/335984/</loc></url>
+  <url><loc>https://cinetex.tech/movie/414906/</loc></url>
   <url><loc>https://cinetex.tech/movie/687163/</loc></url>
+  <url><loc>https://cinetex.tech/movie/693134/</loc></url>
   <url><loc>https://cinetex.tech/movie/969681/</loc></url>
 </urlset>

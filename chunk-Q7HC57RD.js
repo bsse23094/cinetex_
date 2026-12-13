@@ -1,0 +1,1 @@
+var s={production:!1,tmdbBaseUrl:"https://cinetex-chatbot.bsse23094.workers.dev/tmdb",supabaseUrl:"https://mqlabpicrpumgiqfqcvc.supabase.co",supabasePublishableKey:"sb_publishable_FXUx90ZVtlgrlJn7xFS5Vw_LIaniD4a",embedBaseUrl:"https://vidsrc.sh",embedFallbackBaseUrls:["https://vsembed.ru"]};export{s as a};
