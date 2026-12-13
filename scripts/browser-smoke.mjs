@@ -15,17 +15,23 @@ page.on('request', (r) => {
 });
 const at = (selector) => page.locator(selector).first();
 const click = (selector) => at(selector).click();
+const assertStyledHeader = async () => {
+  assert.equal(await at('.app-header').evaluate((header) => getComputedStyle(header).position), 'fixed');
+};
 const visit = async (path, selector) => {
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   await at(selector).waitFor();
 };
 try {
   await visit('./', '.slider-track img');
+  await assertStyledHeader();
   await click('.index-toggle');
   await click('.shutter:nth-child(4)');
   await at('h1[aria-label="The Batman"]').waitFor();
   await click('.programme-save');
   await click('.dossier-link');
+  await at('.dossier-still').waitFor();
+  assert.equal(await at('.dossier-still').evaluate((still) => getComputedStyle(still).objectFit), 'cover');
   await click('.rating button:nth-child(4)');
   await click('.collection');
   await at('#new-list').fill('Noir');
@@ -54,6 +60,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await visit('anime', '.poster-container');
+  await assertStyledHeader();
   await click('.layout button:last-child');
   await at('.screen').waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
