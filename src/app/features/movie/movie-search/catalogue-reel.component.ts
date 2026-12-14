@@ -4,7 +4,6 @@ import {
   Component, ElementRef, EventEmitter, Input, NgZone, OnChanges, OnDestroy, Output, ViewChild, inject,
 } from '@angular/core';
 import type { gsap } from 'gsap';
-import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Movie } from '../../../core/models/movie.model';
 import { BackdropUrlPipe } from '../../../shared/pipes/backdrop-url.pipe';
@@ -13,7 +12,7 @@ import { PosterUrlPipe } from '../../../shared/pipes/poster-url.pipe';
 @Component({
   selector: 'app-catalogue-reel',
   standalone: true,
-  imports: [ScrollCueDirective, FilmTitleComponent, RouterLink, BackdropUrlPipe, PosterUrlPipe, DatePipe, DecimalPipe],
+  imports: [ScrollCueDirective, FilmTitleComponent, RouterLink, BackdropUrlPipe, PosterUrlPipe],
   templateUrl: './catalogue-reel.component.html',
   styleUrl: './catalogue-reel.component.css',
 })
@@ -79,7 +78,7 @@ export class CatalogueReelComponent implements OnChanges, OnDestroy {
             duration: 0.7,
             ease: 'power2.out',
           });
-          const copy = this.copy?.nativeElement.querySelectorAll('small, h2, p');
+          const copy = this.copy?.nativeElement.querySelectorAll('h2');
           if (copy?.length) {
             timeline.from(copy, {
               y: 10,

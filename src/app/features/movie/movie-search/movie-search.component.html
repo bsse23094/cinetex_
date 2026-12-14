@@ -158,7 +158,7 @@
         @if (!loading && activeFilter === 'all' && sortOrder === 'relevance' && results[0]; as first) {
           <article class="first-match">
             <img class="match-still" [src]="first.backdrop_path ? (first.backdrop_path | backdropUrl: 'w780') : (first.poster_path | posterUrl: 'w500')" alt="" />
-            <div><small>First match</small><h2><app-film-title [film]="first" /></h2><p>{{ first.overview }}</p>
+            <div><small>First match</small><h2><app-film-title [film]="first" /></h2>
               <div class="match-actions"><button (click)="watchMedia(first)">Watch now</button><a [routerLink]="[getMediaType(first) === 'tv' ? '/series' : '/movie', first.id]">Details <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
             </div>
           </article>
@@ -227,7 +227,6 @@
   <div class="card-info">
     <h3 class="card-title"><a [routerLink]="[getMediaType(movie) === 'tv' ? '/series' : '/movie', movie.id]">{{ getTitle(movie) }}</a></h3>
     <div class="card-meta"><span>{{ getReleaseDate(movie) | date: 'yyyy' }}</span><span><i class="fas fa-star" aria-hidden="true"></i> {{ movie.vote_average | number: '1.1-1' }}</span></div>
-    <p class="result-overview">{{ movie.overview }}</p>
     <button class="result-watch" (click)="watchMedia(movie)">Watch <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>
   </div>
 </ng-template>
