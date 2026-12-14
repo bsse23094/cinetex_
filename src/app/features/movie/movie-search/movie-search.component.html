@@ -58,6 +58,7 @@
           <button class="next-film" aria-label="Next featured film" (click)="stepFeatured(1)"><i class="fas fa-arrow-right"></i></button>
         </div>
       }
+      @if (feedback) { <div class="save-feedback" role="status">{{ feedback }}</div> }
     </section>
     <app-continue [limit]="3" style="display:block; margin-inline:var(--gutter)" />
     @if (recentScreening; as recent) {
@@ -96,7 +97,7 @@
             </div>
           </section>
           @if (index === 1 || rows.length === 1) {
-            <section appScrollCue class="feature-reel">
+            <section class="feature-reel">
               <div class="row-heading"><h2>Trending <em>film reel</em></h2><a class="see-all" routerLink="/movies">All films ↗</a></div>
               <app-catalogue-reel [movies]="recommendedMovies.slice(0, 8)" (watch)="watchMedia($event)" />
             </section>
@@ -195,7 +196,6 @@
       }
     </section>
   }
-  @if (feedback) { <div class="save-feedback" role="status">{{ feedback }}</div> }
 </section>
 <ng-template #tile let-movie let-wide="wide">
   <a class="poster-container result-poster" [routerLink]="[getMediaType(movie) === 'tv' ? '/series' : '/movie', movie.id]" [attr.aria-label]="getTitle(movie)">

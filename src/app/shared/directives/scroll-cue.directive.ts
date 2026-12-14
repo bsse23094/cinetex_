@@ -35,7 +35,7 @@ export class ScrollCueDirective implements OnDestroy {
                       trigger: this.element,
                       start: 'top 75%',
                       end: 'bottom top',
-                      scrub: 0.45,
+                      scrub: true,
                     },
                   },
                 );

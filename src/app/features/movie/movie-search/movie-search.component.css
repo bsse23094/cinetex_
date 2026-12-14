@@ -143,11 +143,11 @@
   border-radius: 1px;
 }
 .save-feedback {
-  position: fixed;
-  z-index: 600;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
+  position: absolute;
+  z-index: 4;
+  top: clamp(10px, 2vw, 32px);
+  left: clamp(18px, 2.6vw, 46px);
+  pointer-events: none;
   background: var(--on-surface);
   color: var(--surface-base);
   font-weight: 700;

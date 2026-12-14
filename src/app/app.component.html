@@ -102,11 +102,14 @@
   } @error {
     <a class="search-recovery" routerLink="/movies">Open film catalogue</a>
   }
-  <main [attr.inert]="mobileMenuOpen ? '' : null" #main tabindex="-1" id="main-content" class="main-content">
-    <router-outlet></router-outlet>
-  </main>
-
-  <app-footer [attr.inert]="mobileMenuOpen ? '' : null" *ngIf="!isAuthRoute"></app-footer>
+  <div class="page-viewport" [appPageScroll]="usePageSmoothing">
+    <div class="page-content">
+      <main [attr.inert]="mobileMenuOpen ? '' : null" #main tabindex="-1" id="main-content" class="main-content">
+        <router-outlet></router-outlet>
+      </main>
+      <app-footer [attr.inert]="mobileMenuOpen ? '' : null" *ngIf="!isAuthRoute"></app-footer>
+    </div>
+  </div>
   @defer (when conciergeOpen) {
     <app-chatbot
       [open]="conciergeOpen"

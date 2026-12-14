@@ -1,3 +1,4 @@
+import { PageScrollDirective } from './shared/directives/page-scroll.directive';
 import { FilmFinderComponent } from './shared/components/film-finder/film-finder.component';
 // src/app/app.component.ts
 import {
@@ -29,6 +30,7 @@ import { SeoService } from './core/services/seo.service';
     RouterOutlet,
     RouterLink,
     FocusTrapDirective,
+    PageScrollDirective,
     FooterComponent,
     ChatbotComponent,
     FilmFinderComponent,
@@ -54,6 +56,10 @@ export class AppComponent implements OnInit, OnDestroy {
     { path: '/anime', name: 'Anime' },
     { path: '/lists', name: 'Library' },
   ];
+  get usePageSmoothing(): boolean {
+    return !this.isAuthRoute && !this.isPlayerRoute && this.path !== '/lists';
+  }
+
   active(path: string) {
     if (path === '/lists')
       return ['/lists', '/favorites', '/rated'].includes(this.path) || this.path.startsWith('/list/');
@@ -130,7 +136,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @HostListener('document:keydown', ['$event'])
   onSearchShortcut(event: KeyboardEvent) {
     const command = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
-    if (document.querySelector('.modal-overlay') || this.conciergeOpen) return;
+    if (document.querySelector('.modal-overlay, dialog[open]') || this.conciergeOpen) return;
     if (
       (!command && (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey)) ||
       this.isAuthRoute

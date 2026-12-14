@@ -1,11 +1,6 @@
-<div class="modal-overlay" (click)="closed.emit()">
+<dialog #dialog class="collection-dialog modal-content" aria-labelledby="list-title"
+  (cancel)="$event.preventDefault(); closed.emit()" (click)="$event.target === dialog && closed.emit()">
   <form
-    class="modal-content"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="list-title"
-    [appFocusTrap]="true"
-    (keydown.escape)="closed.emit()"
     (click)="$event.stopPropagation()"
     (ngSubmit)="save()"
   >
@@ -39,4 +34,4 @@
       <button class="btn-add" [disabled]="!selected.size && !title.trim()">Save</button>
     </div>
   </form>
-</div>
+</dialog>

@@ -10,6 +10,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:browser": "node scripts/browser-smoke.mjs",
+    "test:scroll": "node scripts/browser-scroll.mjs",
     "test:ux": "node scripts/check-ux.mjs && node --test scripts/gateway.test.mjs",
     "lint": "eslint src scripts cloudflare-worker/worker.js",
     "icons": "node scripts/icons.mjs"
