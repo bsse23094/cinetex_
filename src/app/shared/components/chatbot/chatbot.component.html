@@ -1,6 +1,5 @@
-@if (isOpen) {
-  <button tabindex="-1" class="curtain" aria-label="Dismiss concierge" (click)="closeChat()"></button>
-}
+<button type="button" tabindex="-1" class="curtain" [class.open]="isOpen"
+  [attr.inert]="!isOpen ? '' : null" aria-label="Dismiss concierge" (click)="closeChat()"></button>
 <section
   id="film-concierge"
   [appFocusTrap]="isOpen"

@@ -14,7 +14,36 @@
   background: #161511aa;
 }
 .finder[open] {
-  animation: finder-enter 0.34s var(--ease-out);
+  animation: finder-enter 240ms var(--ease-out);
+}
+@supports (transition-behavior: allow-discrete) and (overlay: auto) {
+  .finder {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+    transition: opacity 170ms ease, transform 235ms var(--ease-out),
+      display 235ms allow-discrete, overlay 235ms allow-discrete;
+  }
+  .finder[open] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .finder::backdrop {
+    background: transparent;
+    transition: background-color 210ms ease, display 235ms allow-discrete, overlay 235ms allow-discrete;
+  }
+  .finder[open]::backdrop {
+    background: #161511aa;
+  }
+  @starting-style {
+    .finder[open] {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.99);
+    }
+    .finder[open]::backdrop {
+      background: transparent;
+    }
+  }
 }
 .finder-sheet {
   padding: clamp(16px, 3vw, 36px);
@@ -121,9 +150,8 @@ form i {
 }
 @keyframes finder-enter {
   from {
-    opacity: 0.5;
-    clip-path: inset(0 0 76% 0);
-    transform: translateY(-10px);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
   }
 }
 @media (max-width: 600px) {
@@ -179,4 +207,23 @@ form i {
 }
 .hit img {
   transition: transform 0.24s var(--ease-out);
+}
+.finder-results .hit {
+  animation: finder-result 180ms var(--ease-out) both;
+}
+.finder-results .hit:nth-of-type(2) { animation-delay: 22ms; }
+.finder-results .hit:nth-of-type(3) { animation-delay: 44ms; }
+.finder-results .hit:nth-of-type(4) { animation-delay: 66ms; }
+.finder-results .hit:nth-of-type(5) { animation-delay: 88ms; }
+.finder-results [role='status'] {
+  animation: finder-result 160ms ease 120ms both;
+}
+@keyframes finder-result {
+  from { opacity: 0; translate: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finder, .finder[open], .finder::backdrop, .finder-results .hit, .finder-results [role='status'] {
+    animation: none;
+    transition: none;
+  }
 }

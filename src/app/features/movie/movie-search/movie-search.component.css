@@ -158,81 +158,112 @@
   font-size: 14px;
 }
 .mood-section {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
+  padding: clamp(18px, 3vw, 42px);
+  margin-bottom: clamp(26px, 5vw, 60px);
   background: var(--surface-1);
-  margin: 0 0 60px;
 }
-.mood-intro,
-.mood-feature-copy {
-  padding: clamp(24px, 3.5vw, 64px);
-}
-.mood-intro p,
-.mood-feature-copy p {
-  color: var(--on-surface-variant);
-  margin: 12px 0 24px;
-}
-.mood-switch button {
-  width: 100%;
+.mood-intro {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  min-height: 54px;
-  border-top: 1px solid var(--outline);
+  gap: 14px 28px;
+  margin-bottom: clamp(16px, 2.2vw, 28px);
+}
+.mood-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mood-switch button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 2px;
+  font-size: clamp(12px, 1.05vw, 14px);
   font-weight: 650;
 }
-.mood-switch button.active,
-.mood-switch button:hover:enabled {
+.mood-switch button[aria-pressed='true'] {
+  background: var(--on-surface);
+  color: var(--surface-base);
+}
+.mood-switch button.pending,
+.mood-switch button:hover:not([aria-pressed='true']) {
+  border-color: var(--accent);
   color: var(--accent);
 }
-.mood-feature {
-  position: relative;
-  isolation: isolate;
-  color: white;
-  display: flex;
-  align-items: flex-end;
+.mood-picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 24px);
 }
-.mood-backdrop,
-.mood-feature:after {
-  position: absolute;
+.mood-picks > p {
+  grid-column: 1 / -1;
+  padding-block: 18px;
+  color: var(--on-surface-muted);
+}
+.mood-card {
+  min-width: 0;
+  animation: mood-reveal 260ms var(--ease-out) both;
+  animation-delay: calc(var(--mood-index, 0) * 35ms);
+}
+.mood-art {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--outline-variant);
+}
+.mood-art img {
   width: 100%;
   height: 100%;
-  inset: 0;
   object-fit: cover;
-  z-index: -1;
+  transition: transform 280ms var(--ease-out);
 }
-.mood-feature:after {
-  content: '';
-  background: linear-gradient(20deg, #0a0910 5%, #0a0910cc 38%, transparent 100%);
+.mood-art:hover img {
+  transform: scale(1.04);
 }
-.mood-feature-kicker {
-  font: 12px var(--font-mono);
-  text-transform: uppercase;
+.mood-card-copy {
+  display: flex;
+  gap: 6px;
+  align-items: start;
+  justify-content: space-between;
+  padding-top: 8px;
 }
-.mood-feature h3 {
-  font-size: clamp(27px, 3vw, 48px);
-  line-height: 1.05;
-  margin-top: 12px;
-  letter-spacing: -0.04em;
+.mood-card h3 {
+  font-size: clamp(13px, 1.25vw, 18px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
-.mood-feature button {
-  font-size: 14px;
-  min-height: 44px;
-  font-weight: 700;
-}
-.mood-watch {
-  background: white;
-  color: #141414;
+.mood-card button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -6px;
+  border: 1px solid var(--outline-variant);
   border-radius: 2px;
-  padding: 0 18px;
-  margin-right: 22px;
 }
-.mood-watch:hover {
-  background: var(--accent);
-  color: white;
-}
-.shuffle:hover {
+.mood-card button:hover {
   color: var(--accent);
+}
+.mood-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+@keyframes mood-reveal {
+  from { opacity: 0; translate: 0 6px; }
+}
+@media (max-width: 880px) {
+  .mood-picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 440px) {
+  .mood-switch button {
+    padding-inline: 9px;
+  }
 }
 @media (max-width: 1160px) {
   :host {
@@ -245,9 +276,6 @@
 @media (max-width: 920px) {
   :host {
     --columns: 4;
-  }
-  .mood-section {
-    grid-template-columns: 1fr 1.6fr;
   }
 }
 @media (max-width: 720px) {
@@ -280,31 +308,6 @@
   .slider-row {
     margin-bottom: 20px;
   }
-  .mood-section {
-    grid-template-columns: 1fr;
-    margin-bottom: 32px;
-  }
-  .mood-intro p,
-  .mood-switch i {
-    display: none;
-  }
-  .mood-switch {
-    display: flex;
-    gap: 12px;
-    margin-top: 12px;
-    justify-content: space-between;
-  }
-  .mood-switch button {
-    width: auto;
-    font-size: 12px;
-  }
-  .mood-intro,
-  .mood-feature-copy {
-    padding: 20px;
-  }
-  .mood-feature {
-    min-height: 280px;
-  }
   .return-screening {
     gap: 10px;
     font-size: 13px;
@@ -322,9 +325,6 @@
   .slider-track {
     --columns: 2;
   }
-  .mood-feature button {
-    font-size: 12px;
-  }
 }
 .see-all i {
   margin-left: 6px;
@@ -336,30 +336,6 @@
   --columns: 5;
   border-top: 1px solid var(--outline-variant);
   padding-top: 34px;
-}
-.mood-feature-copy p {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  color: #efeee9;
-  font-size: 14px;
-  max-width: 62ch;
-}
-.mood-section {
-  background: #e7e5dc;
-}
-.mood-switch button.active i {
-  transform: rotate(45deg);
-}
-.mood-switch {
-  margin-top: 28px;
-}
-.mood-intro p {
-  display: block;
-}
-.mood-feature {
-  min-height: 370px;
 }
 .landscape-row .card-title {
   font-size: clamp(16px, 1.45vw, 26px);
@@ -375,9 +351,6 @@
   }
   .see-all i {
     margin-left: 1px;
-  }
-  .mood-feature {
-    min-height: 270px;
   }
   .series-row {
     padding-top: 22px;
@@ -395,3 +368,6 @@
   }
 }
 .feature-reel { margin-block: clamp(2rem, 5vw, 5rem); }
+@media (prefers-reduced-motion: reduce) {
+  .mood-card { animation: none; }
+}

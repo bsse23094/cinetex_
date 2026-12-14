@@ -31,7 +31,7 @@
         <button class="btn-primary" (click)="watch.emit(title)">
           <i class="fas fa-play" aria-hidden="true"></i> Watch now
         </button>
-        <a [routerLink]="[title.media_type === 'tv' ? '/series' : '/movie', title.id]">More info ↗</a>
+        <a [routerLink]="[title.media_type === 'tv' ? '/series' : '/movie', title.id]">More info <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
       </div>
     </div>
   }
@@ -70,7 +70,7 @@
           <li>
             <button type="button" [attr.aria-pressed]="i === index" (click)="select(i)">{{ film.title }}</button>
             <a [routerLink]="[film.media_type === 'tv' ? '/series' : '/movie', film.id]"
-              [attr.aria-label]="'Details for ' + film.title">Details ↗</a>
+              [attr.aria-label]="'Details for ' + film.title">Details <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
           </li>
         }
       </ol>

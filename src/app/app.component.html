@@ -52,7 +52,7 @@
         class="mobile-account-link"
         [routerLink]="authUser ? '/profile' : '/auth'"
         (click)="closeMobileMenu()"
-        >{{ authUser ? profileName : 'Sign in' }} <span aria-hidden="true">&#8594;</span></a
+        >{{ authUser ? profileName : 'Sign in' }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a
       >
     </nav>
     <div class="header-right">
@@ -96,8 +96,8 @@
     </div>
   </header>
   @defer (when finderOpen) {
-    @if (finderOpen && !isAuthRoute) {
-      <app-film-finder [initialQuery]="headerQuery" (dismiss)="finderOpen = false" />
+    @if (!isAuthRoute) {
+      <app-film-finder [initialQuery]="headerQuery" [openRequested]="finderOpen" (dismiss)="finderOpen = false" />
     }
   } @error {
     <a class="search-recovery" routerLink="/movies">Open film catalogue</a>

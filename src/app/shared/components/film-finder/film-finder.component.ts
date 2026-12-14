@@ -27,11 +27,23 @@ interface FinderHit {
 export class FilmFinderComponent implements OnDestroy {
   @ViewChild('dialog') dialog!: ElementRef<HTMLDialogElement>;
   @ViewChild('input') input!: ElementRef<HTMLInputElement>;
-  @Input() initialQuery='';
+  @Input() initialQuery = '';
+  @Input() openRequested = false;
   @Output() dismiss = new EventEmitter<void>();
   readonly programme = programme;
-  ngAfterViewInit() {
-    queueMicrotask(()=>{if(this.dialog?.nativeElement.isConnected)this.open(this.initialQuery);});
+  ngAfterViewInit(): void {
+    queueMicrotask(() => this.syncDialog());
+  }
+
+  ngOnChanges(): void {
+    this.syncDialog();
+  }
+
+  private syncDialog(): void {
+    const dialog = this.dialog?.nativeElement;
+    if (!dialog?.isConnected) return;
+    if (this.openRequested && !dialog.open) this.open(this.initialQuery);
+    if (!this.openRequested && dialog.open) this.close();
   }
   recent:string[] = [];
   clearRecent(){ rememberSearch(''); this.recent=[]; }
@@ -49,7 +61,7 @@ export class FilmFinderComponent implements OnDestroy {
       this.lookup(query);
       this.dialog.nativeElement.showModal();
     }
-    this.input.nativeElement.focus();
+    this.input.nativeElement.focus({ preventScroll: true });
     this.input.nativeElement.select();
   }
 
@@ -107,6 +119,10 @@ export class FilmFinderComponent implements OnDestroy {
     controls[(index + direction + controls.length) % controls.length].focus();
   }
 
-  cancelLookup(): void { this.request?.unsubscribe(); this.dismiss.emit(); }
+  cancelLookup(): void {
+    if (this.dialog.nativeElement.open) return;
+    this.request?.unsubscribe();
+    this.dismiss.emit();
+  }
   ngOnDestroy(): void { this.request?.unsubscribe(); }
 }

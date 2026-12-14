@@ -276,7 +276,7 @@
           <span aria-hidden="true">/</span> {{ guideDetails.episodes?.length || 0 }} episodes</ng-container
         ></span
       ><button *ngIf="guideSeason !== season" (click)="loadGuideSeason(season)">
-        Return to current season <span aria-hidden="true">&#8599;</span>
+        Return to current season <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
       </button>
     </div>
     <div *ngIf="loadingGuide" class="guide-loading" role="status" aria-live="polite">

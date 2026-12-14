@@ -169,7 +169,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   closeConcierge(): void {
     this.conciergeOpen = false;
-    this.conciergeTrigger?.nativeElement.focus();
+    this.conciergeTrigger?.nativeElement.focus({ preventScroll: true });
   }
 
   toggleMobileMenu() {

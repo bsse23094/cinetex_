@@ -54,7 +54,7 @@
     } @else {
       <div class="finder-results" aria-live="polite">
         @if (state === 'loading') {
-          <p>Searching&hellip;</p>
+          <p role="status">Searching&hellip;</p>
         }
         @if (state === 'failed') {
           <p>Quick results are unavailable.</p>

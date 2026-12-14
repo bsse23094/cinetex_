@@ -25,6 +25,18 @@ const visit = async (path, selector) => {
 try {
   await visit('./', '.slider-track img');
   await assertStyledHeader();
+  const mood = page.locator('.mood-section');
+  const cards = mood.locator('.mood-card h3');
+  await cards.nth(3).waitFor();
+  const original = await cards.allTextContents();
+  const rush = mood.getByRole('button', { name: 'Feel the rush' });
+  await rush.click();
+  await page.waitForFunction(() =>
+    document.querySelector('.mood-switch button:nth-child(2)')?.getAttribute('aria-pressed') === 'true',
+  );
+  assert.equal(await cards.count(), 4);
+  assert.notDeepEqual(await cards.allTextContents(), original);
+  await visit('./', '.slider-track img');
   await click('.index-toggle');
   await click('.shutter:nth-child(4)');
   await at('h1[aria-label="The Batman"]').waitFor();

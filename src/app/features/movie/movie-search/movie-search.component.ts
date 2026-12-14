@@ -67,7 +67,6 @@ export class MovieSearchComponent implements OnDestroy {
   featuredMovie = programme[0];
   featuredIndex = 0;
   isFeaturedFavorite = false;
-  moodIndex = 0;
   activeMood: Mood = 'considered';
   feedback = '';
   recommendedMovies: Movie[] = [];
@@ -336,55 +335,49 @@ export class MovieSearchComponent implements OnDestroy {
     return ((movie as Media).media_type || 'movie') + '-' + movie.id;
   }
 
-  get moodChoices() {
-    const movies =
-      this.activeMood === 'considered'
-        ? this.topRatedMovies
-        : this.activeMood === 'velocity'
-          ? this.actionMovies
-          : this.thrillerMovies;
-    const illustrated = movies.filter((movie) => movie.backdrop_path);
-    return illustrated.length ? illustrated : movies;
+  private moviesForMood(key: Mood): Movie[] {
+    if (key === 'velocity') return this.actionMovies;
+    if (key === 'afterhours') return this.thrillerMovies;
+    return this.topRatedMovies;
   }
-  get moodFeature(): Movie | null {
-    return this.moodChoices[this.moodIndex] || this.moodChoices[0] || null;
+
+  get moodPicks(): Movie[] {
+    const movies = this.moviesForMood(this.activeMood);
+    const unique = new Map(movies.map((movie) => [movie.id, movie]));
+    return [...unique.values()].slice(0, 4);
   }
-  get moodLabel(): string {
-    return this.moodOptions.find((mood) => mood.key === this.activeMood)?.label || '';
-  }
-  moodAvailable(key: Mood): boolean {
-    return (
-      (key === 'considered'
-        ? this.topRatedMovies
-        : key === 'velocity'
-          ? this.actionMovies
-          : this.thrillerMovies
-      ).length > 0
-    );
-  }
-  moodState: 'loading' | 'error' | null = null;
+
+  pendingMood: Mood | null = null;
+  moodError = false;
   private moodRequest?: Subscription;
+
   setMood(key: Mood): void {
+    if (this.pendingMood === key && !this.moodError) return;
     this.moodRequest?.unsubscribe();
-    this.moodState = null;
-    if (this.moodAvailable(key)) {
+    this.moodError = false;
+    if (this.moviesForMood(key).length) {
       this.activeMood = key;
-      this.moodIndex = 0;
+      this.pendingMood = null;
       return;
     }
-    this.moodState = 'loading';
-    this.moodRequest = this.movieService.discoverMoviesByGenre(key === 'velocity' ? 28 : 53).subscribe({
+
+    this.pendingMood = key;
+    const request = key === 'considered'
+      ? this.movieService.getTopRatedMovies()
+      : this.movieService.discoverMoviesByGenre(key === 'velocity' ? 28 : 53);
+    this.moodRequest = request.subscribe({
       next: (data) => {
         if (!data.results.length) {
-          this.moodState = 'error';
+          this.moodError = true;
           return;
         }
-        this[key === 'velocity' ? 'actionMovies' : 'thrillerMovies'] = this.mapMovies(data.results, 'movie');
+        const target = key === 'considered' ? 'topRatedMovies' : key === 'velocity' ? 'actionMovies' : 'thrillerMovies';
+        this[target] = this.mapMovies(data.results, 'movie');
+        if (target === 'topRatedMovies') this.cachedRows = undefined;
         this.activeMood = key;
-        this.moodIndex = 0;
-        this.moodState = null;
+        this.pendingMood = null;
       },
-      error: () => (this.moodState = 'error'),
+      error: () => (this.moodError = true),
     });
   }
 
@@ -422,10 +415,6 @@ export class MovieSearchComponent implements OnDestroy {
       ].some((items) => items.length);
       this.discoveryLoading = !available && completed < requests.length;
       this.discoveryError = !available && completed === requests.length;
-      if (!this.moodAvailable(this.activeMood)) {
-        const availableMood = this.moodOptions.find((mood) => this.moodAvailable(mood.key));
-        if (availableMood) this.activeMood = availableMood.key;
-      }
     });
   }
 

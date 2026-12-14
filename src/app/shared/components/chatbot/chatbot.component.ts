@@ -19,8 +19,11 @@ export class ChatbotComponent implements OnInit, OnDestroy {
   @Input() set open(value: boolean) {
     this.isOpen = value;
     if (value) this.afterRender(() => {
+      if (!this.isOpen) return;
       this.scrollToBottom();
-      this.messageInput?.nativeElement.focus();
+      if (matchMedia('(pointer: fine)').matches) {
+        this.messageInput?.nativeElement.focus({ preventScroll: true });
+      }
     });
   }
   private chatbotService = inject(ChatbotService);
