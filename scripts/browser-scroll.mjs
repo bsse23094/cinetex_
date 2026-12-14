@@ -11,7 +11,7 @@ const errors = [];
 desktop.on('pageerror', (error) => errors.push(error.message));
 
 async function home(page) {
-  await page.goto(new URL('/', origin).href, { waitUntil: 'domcontentloaded' });
+  await page.goto(new URL('/', origin).href, { waitUntil: 'networkidle' });
   await page.locator('.feature-reel .screen').waitFor();
 }
 
@@ -44,7 +44,7 @@ try {
   await desktop.locator('.programme').waitFor();
   await desktop.waitForFunction((position) => Math.abs(window.scrollY - position) < 3, beforeNavigation);
 
-  await desktop.goto(new URL('/movie/693134', origin).href, { waitUntil: 'domcontentloaded' });
+  await desktop.goto(new URL('/movie/693134', origin).href, { waitUntil: 'networkidle' });
   await desktop.locator('.collection').click();
   await desktop.locator('dialog.collection-dialog[open]').waitFor();
   await desktop.keyboard.press('Escape');
