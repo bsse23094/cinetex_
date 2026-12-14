@@ -1,30 +1,57 @@
 .screen {
+  --reel-background: #1b1b18;
   position: relative;
   isolation: isolate;
   min-height: clamp(330px, 41svh, 540px);
   display: flex;
   align-items: center;
   overflow: hidden;
-  background: var(--surface-1);
+  background: var(--reel-background);
 }
+.art,
 .still,
-.screen:after {
+.screen::after {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 80%;
   height: 100%;
-  object-fit: cover;
-  z-index: -1;
+  pointer-events: none;
+}
+.art {
+  inset: 0 0 0 auto;
+  width: 85%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0%, black 36%);
 }
 .still {
+  inset: 0;
+  width: 100%;
+  object-fit: cover;
+  object-position: center 45%;
   translate: 0 var(--film-scroll-y, 0px);
   scale: var(--film-scroll-scale, 1);
 }
-.screen:after {
+.still.poster {
+  object-position: center 35%;
+}
+.incoming {
+  opacity: 0;
+}
+.screen::after {
   content: '';
-  background: linear-gradient(90deg, var(--surface-1), #1e1e19dd 32%, transparent 75%);
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    var(--reel-background) 12%,
+    rgb(27 27 24 / 0.95) 32%,
+    rgb(27 27 24 / 0.76) 49%,
+    rgb(27 27 24 / 0.36) 63%,
+    rgb(27 27 24 / 0.08) 80%,
+    transparent 94%
+  );
 }
 .copy {
+  position: relative;
+  z-index: 2;
   padding: clamp(20px, 3vw, 46px);
   width: 54%;
 }
@@ -104,15 +131,16 @@ a:hover {
 @media (max-width: 720px) {
   .copy {
     width: 100%;
-    padding: 42vw 16px 20px;
+    padding: 47vw 16px 20px;
   }
-  .still,
-  .screen:after {
+  .art {
     width: 100%;
-    height: 58vw;
+    height: 64vw;
+    mask-image: linear-gradient(to bottom, black 42%, transparent 100%);
   }
-  .screen:after {
-    background: linear-gradient(0deg, var(--surface-1), transparent 65%);
+  .screen::after {
+    height: 64vw;
+    background: linear-gradient(to bottom, transparent 40%, rgb(27 27 24 / 0.72) 80%, var(--reel-background));
   }
   p {
     font-size: 14px;

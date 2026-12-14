@@ -1,18 +1,25 @@
 <section aria-label="Catalogue reel">
   @if (movies[index]; as title) {
     <div class="screen" appScrollCue="art">
-      @for (film of [title]; track film.id) {
-        <img
-          class="still"
-          [src]="
-            film.backdrop_path
-              ? (film.backdrop_path | backdropUrl: 'w1280')
-              : (film.poster_path | posterUrl: 'w500')
-          "
-          alt=""
-        />
-      }
-      <div class="copy" aria-live="polite">
+      <div class="art" aria-hidden="true">
+        @for (film of frames; track film) {
+          <img
+            #still
+            class="still"
+            [class.incoming]="film !== displayedFrame"
+            [class.poster]="!film.backdrop_path"
+            [src]="
+              film.backdrop_path
+                ? (film.backdrop_path | backdropUrl: 'w1280')
+                : (film.poster_path | posterUrl: 'w500')
+            "
+            (load)="revealFrame(film, still)"
+            (error)="discardFrame(film, still)"
+            alt=""
+          />
+        }
+      </div>
+      <div class="copy" #copy aria-live="polite">
         <small
           >{{ title.release_date | date: 'yyyy' }}
           @if (title.vote_average) {
